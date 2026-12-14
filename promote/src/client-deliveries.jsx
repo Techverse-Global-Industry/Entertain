@@ -30,6 +30,7 @@ import {
   Empty,
   Button,
   Modal,
+  ConfirmAction,
   Field,
   Badge,
   localDate,
@@ -64,7 +65,6 @@ export default function ClientDeliveries({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="FOR THEIR EYES. FROM YOUR CRAFT."
         title="Your client deliveries"
         description="Private photo selections, film reviews and final delivery. Your clients use a private link; they do not need an account."
         action={
@@ -148,9 +148,11 @@ export default function ClientDeliveries({ data: d }) {
                 Create / replace link
               </Button>
               {!item.revoked && (
-                <Button
-                  variant="ghost"
-                  onClick={() =>
+                <ConfirmAction
+                  title="Revoke this private link?"
+                  description="Your client will lose access straight away. Their selections and feedback are kept, and you can create a new link at any time."
+                  confirmLabel="Revoke link"
+                  onConfirm={() =>
                     action.run(async () => {
                       await api(
                         `/api/business/${b.slug}/deliveries/${item.id}/state`,
@@ -161,7 +163,7 @@ export default function ClientDeliveries({ data: d }) {
                   }
                 >
                   Revoke link
-                </Button>
+                </ConfirmAction>
               )}
               {item.reviewStatus !== "awaiting_review" && (
                 <Button
@@ -639,7 +641,7 @@ export function ClientDeliveryPage() {
         )}
         <section className="client-review-panel">
           <div>
-            <span className="eyebrow">THE FINAL DETAILS</span>
+            <span className="eyebrow">The final details</span>
             <h2>
               {locked
                 ? "Your review is with " + b.name

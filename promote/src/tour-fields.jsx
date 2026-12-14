@@ -19,7 +19,6 @@ export function TourFields({ value, onChange }) {
     <section className="tour-fields">
       <div className="panel-heading">
         <div>
-          <span className="eyebrow">A ROUTE WORTH TAKING</span>
           <h3>Tour itinerary & practical details</h3>
         </div>
         <MapPin size={24} />

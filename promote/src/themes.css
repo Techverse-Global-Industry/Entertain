@@ -29,7 +29,7 @@
 .artist-site .artist-header nav > a,
 .artist-site .artist-login {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .artist-site .artist-header nav > a:hover {
   color: var(--brand-ink);
@@ -43,7 +43,7 @@
   border-radius: 50%;
   border: 1px solid var(--border);
   color: var(--on-accent);
-  font-size: 11px;
+  font-size: 13px;
 }
 .artist-brand-name {
   font: inherit;
@@ -160,12 +160,12 @@
   color: var(--muted);
 }
 .artist-site .artist-hero-copy > p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.85;
   max-width: 430px;
 }
 .artist-site .artist-hero .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
   flex-wrap: wrap;
 }
@@ -173,15 +173,15 @@
   font-size: 19px;
 }
 .artist-site .artist-location {
-  font-size: 11px;
+  font-size: 13px;
   gap: 8px;
 }
 .artist-site .service-card p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.85;
 }
 .artist-site .service-bottom {
-  font-size: 11px;
+  font-size: 13px;
 }
 .artist-site .service-card:hover {
   background: var(--surface-raised);
@@ -252,14 +252,14 @@
   color: var(--brand-ink);
 }
 .artist-site .event-info p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .artist-site .event-info > div {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .artist-site .gallery-grid figcaption {
-  font-size: 11px;
+  font-size: 13px;
 }
 .artist-site .gallery-grid figure {
   transition: border-color 0.2s;
@@ -267,18 +267,11 @@
 .artist-site .gallery-grid figure:hover {
   border-color: var(--brand-ink);
 }
-.artist-site .next-event-empty p {
-  font-size: 13px;
-}
-.artist-site .next-event-empty > .circle-link {
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-}
 .artist-site .whatsapp-link {
   background: var(--surface);
   border-color: var(--border);
   color: var(--text);
-  font-size: 12px;
+  font-size: 13px;
   box-shadow: 0 8px 30px #0002;
 }
 .artist-site .whatsapp-link > svg {
@@ -286,7 +279,7 @@
 }
 .artist-site .artist-footer p,
 .artist-site .artist-footer > a {
-  font-size: 11px;
+  font-size: 13px;
 }
 .artist-site .booking-steps li > span {
   border-color: var(--border);
@@ -298,10 +291,10 @@
 }
 .artist-site .booking-steps strong {
   color: var(--text);
-  font-size: 13px;
+  font-size: 14px;
 }
 .artist-site .booking-steps small {
-  font-size: 12px;
+  font-size: 13px;
 }
 .artist-site
   :is(.booking-form-panel, .ticket-checkout, .receipt-card, .issued-ticket) {
@@ -347,7 +340,7 @@
   color: var(--text);
   border-color: var(--border);
   background: var(--surface);
-  font-size: 14px;
+  font-size: 15px;
 }
 .artist-site :is(input, textarea, select):focus {
   border-color: var(--brand-ink);
@@ -393,7 +386,7 @@
 }
 .artist-site .receipt-card .empty p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .artist-site .receipt-icon {
   background: var(--brand-soft);
@@ -421,7 +414,7 @@
 .artist-site .modal .muted,
 .artist-site .steps {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 .artist-site .modal .icon-btn {
   color: var(--text);
@@ -653,27 +646,6 @@
   ) {
   color: var(--brand-ink);
 }
-.workspace-shell[data-business-theme] .welcome-asterisk {
-  color: var(--accent);
-  opacity: 0.17;
-}
-.workspace-shell[data-business-theme] .workspace-welcome h2 em {
-  background: var(--brand-soft);
-  color: var(--brand-ink);
-}
-.workspace-shell[data-business-theme] .share-card > .btn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-.workspace-shell[data-business-theme] .setup-checklist > a > span.done {
-  background: var(--brand-soft);
-  border-color: var(--border);
-  color: var(--brand-ink);
-}
-.workspace-shell[data-business-theme] .setup-checklist > a > span {
-  border-color: var(--border);
-}
 .workspace-shell[data-business-theme] .workspace-event-image,
 .workspace-shell[data-business-theme] .camera-view {
   background: var(--brand-soft);
@@ -818,7 +790,7 @@
   padding: 10px;
 }
 .media-picker-preview > span > small {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .media-picker .media-picker-actions {
@@ -828,7 +800,7 @@
   min-width: 0;
 }
 .media-picker .media-picker-actions > .btn {
-  font-size: 12px;
+  font-size: 13px;
   min-height: 40px;
   width: max-content;
   max-width: 100%;
@@ -836,7 +808,7 @@
   text-align: left;
 }
 .media-library-link {
-  font-size: 11px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -849,7 +821,7 @@
   text-decoration: underline;
 }
 .media-remove-link {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted, #7a8a6b);
   padding: 0;
@@ -861,7 +833,7 @@
   color: #af574b;
 }
 .media-hint {
-  font-size: 10px !important;
+  font-size: 12px !important;
   line-height: 1.6;
   color: var(--muted, #7c8b6e);
 }
@@ -870,7 +842,7 @@
   display: flex;
   align-items: start;
   gap: 5px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .media-upload-success > svg {
@@ -879,7 +851,7 @@
 .media-upload-error {
   color: #b14d43;
   line-height: 1.7;
-  font-size: 11px;
+  font-size: 13px;
   max-width: 280px;
 }
 .media-uploading {
@@ -891,10 +863,10 @@
   justify-items: center;
   align-content: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 12px;
 }
 .asset-library > p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted, #758469);
   margin-bottom: 20px;
 }
@@ -941,19 +913,19 @@
   position: absolute;
   bottom: 7px;
   left: 7px;
-  font-size: 8px;
+  font-size: 12px;
 }
 .asset-library-grid > button > span {
   display: flex;
   justify-content: space-between;
   padding: 10px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text, #3e5030);
   gap: 8px;
   flex-wrap: wrap;
 }
 .asset-library-grid small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted, #80916e);
 }
 /* Brand studio */
@@ -975,7 +947,7 @@
   letter-spacing: -0.9px;
 }
 .profile-editor-form .panel-heading p {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   margin-top: 9px;
 }
@@ -1008,7 +980,7 @@
   margin-bottom: 7px;
 }
 .profile-editor-form .profile-uploads > div > p {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-bottom: 15px;
 }
@@ -1046,20 +1018,20 @@
 }
 .colour-mode-options strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
 .colour-mode-options small {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--muted);
   margin-top: 4px;
   padding-right: 9px;
 }
 .colour-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   display: block;
@@ -1115,12 +1087,12 @@
   cursor: pointer;
 }
 .colour-swatches > code {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin-left: 3px;
 }
 .colour-help {
-  font-size: 11px !important;
+  font-size: 13px !important;
   color: var(--muted);
   margin-top: 18px;
   line-height: 1.8;
@@ -1142,8 +1114,8 @@
   margin: 0 0 17px;
 }
 .profile-preview-heading .eyebrow {
-  font-size: 8px;
-  letter-spacing: 1.6px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
 .profile-preview-heading .status-dot {
   width: 5px;
@@ -1151,13 +1123,13 @@
   background: var(--brand-ink);
 }
 .profile-preview-pane > p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
   color: var(--muted);
   margin: 16px 0;
 }
 .profile-preview-pane > .btn {
-  font-size: 10px;
+  font-size: 12px;
   width: 100%;
 }
 .brand-preview {
@@ -1188,7 +1160,7 @@
   color: var(--on-accent);
   display: grid;
   place-items: center;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 700;
 }
 .brand-preview-nav > span > img {
@@ -1197,7 +1169,7 @@
   object-fit: cover;
 }
 .brand-preview-nav > strong {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text);
   flex: 1;
 }
@@ -1211,8 +1183,8 @@
 }
 .brand-preview-kicker {
   color: var(--brand-ink);
-  font-size: 5px;
-  letter-spacing: 1.2px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   font-weight: 600;
 }
 .brand-preview .brand-preview-hero h3 {
@@ -1225,7 +1197,7 @@
   font-weight: 500;
 }
 .brand-preview .brand-preview-hero p {
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--brand-ink) !important;
   margin-bottom: 16px;
@@ -1235,7 +1207,7 @@
   align-items: center;
   gap: 8px;
   border-radius: 5px;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 600;
   background: var(--accent);
   color: var(--on-accent);
@@ -1271,7 +1243,7 @@
   position: absolute;
   bottom: 12px;
   left: 13px;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: -0.4px;
   color: #fff;
   font-weight: 600;
@@ -1295,13 +1267,13 @@
 }
 .brand-preview-services strong {
   display: block;
-  font-size: 8px;
+  font-size: 12px;
   color: var(--text);
   margin: 9px 0 5px;
   font-weight: 600;
 }
 .brand-preview-services p {
-  font-size: 6px !important;
+  font-size: 12px !important;
   line-height: 1.6;
   color: var(--muted) !important;
 }
@@ -1313,8 +1285,8 @@
   justify-content: space-between;
 }
 .brand-preview-bottom > span {
-  font-size: 5px;
-  letter-spacing: 1px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   color: var(--muted);
 }
 .brand-preview-bottom > i {
@@ -1338,7 +1310,7 @@
   margin: 0 0 10px;
 }
 .profile-savebar > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   display: flex;
   gap: 7px;
@@ -1364,7 +1336,7 @@
   gap: 8px;
 }
 .profile-savebar .btn {
-  font-size: 11px;
+  font-size: 13px;
   min-height: 42px;
 }
 .profile-editor-form .gallery-editor {
@@ -1384,10 +1356,10 @@
   height: 170px;
 }
 .profile-editor-form .gallery-editor .media-picker-actions > .btn {
-  font-size: 10px;
+  font-size: 12px;
 }
 .profile-editor-form .gallery-editor .media-hint {
-  font-size: 9px !important;
+  font-size: 12px !important;
 }
 .profile-editor-form .gallery-editor .icon-btn {
   background: var(--surface);
@@ -1415,7 +1387,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 15px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   min-height: 47px;
 }
@@ -1430,7 +1402,7 @@
   flex-direction: column;
   gap: 12px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   background: var(--surface-raised);
 }
 .portfolio-image.image-failed > img {
@@ -1475,12 +1447,12 @@
   place-items: center;
 }
 .portfolio-lightbox-controls > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text);
   text-align: center;
 }
 .portfolio-lightbox-controls small {
-  font-size: 9px;
+  font-size: 12px;
   display: block;
   margin-top: 5px;
   color: var(--muted);
@@ -1519,13 +1491,13 @@
   border: 1px solid #ffffff22;
 }
 .app-update-notice strong {
-  font-size: 12px;
+  font-size: 13px;
   display: block;
   font-weight: 600;
 }
 .app-update-notice small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: #c2c7c2;
   line-height: 1.7;
   margin-top: 4px;
@@ -1534,7 +1506,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 13px;
   color: #fff;
   min-height: 38px;
   padding: 8px 10px;
@@ -1553,7 +1525,7 @@
     object-fit: contain;
   }
   .portfolio-caption {
-    font-size: 10px;
+    font-size: 12px;
     padding: 13px;
   }
   .artist-site .artist-header .artist-wordmark {
@@ -1588,13 +1560,13 @@
   }
   .app-update-notice > button {
     min-height: 44px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .app-update-notice strong {
-    font-size: 11px;
+    font-size: 13px;
   }
   .app-update-notice small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .portfolio-lightbox-stage {
     padding: 12px;
@@ -1675,13 +1647,13 @@
   .profile-preview-pane > p {
     grid-column: 2;
     grid-row: 2;
-    font-size: 12px;
+    font-size: 13px;
     align-self: end;
   }
   .profile-preview-pane > .btn {
     grid-column: 2;
     grid-row: 3;
-    font-size: 11px;
+    font-size: 13px;
     align-self: start;
     margin-top: 10px;
   }
@@ -1724,12 +1696,12 @@
 }
 @media (max-width: 720px) {
   .artist-site .artist-header nav > a {
-    font-size: 12px;
+    font-size: 13px;
   }
   .artist-header .artist-wordmark > .avatar {
     width: 27px;
     height: 27px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .artist-header .artist-wordmark {
     gap: 7px;
@@ -1742,30 +1714,27 @@
     letter-spacing: -3px;
   }
   .artist-site .artist-hero .eyebrow {
-    font-size: 8px;
-  }
-  .artist-site .artist-location {
-    font-size: 11px;
-  }
-  .artist-site .service-card p {
-    font-size: 13px;
-  }
-  .artist-site .service-bottom {
-    font-size: 11px;
-  }
-  .artist-site .next-event-empty p {
     font-size: 12px;
   }
+  .artist-site .artist-location {
+    font-size: 13px;
+  }
+  .artist-site .service-card p {
+    font-size: 14px;
+  }
+  .artist-site .service-bottom {
+    font-size: 13px;
+  }
   .artist-site .artist-footer > a {
-    font-size: 10px;
+    font-size: 12px;
   }
   .artist-site .whatsapp-link {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 44px;
     padding: 11px 15px;
   }
   .artist-site .gallery-grid figcaption {
-    font-size: 9px;
+    font-size: 12px;
   }
   .media-picker .media-picker-actions > .btn {
     min-height: 44px;
@@ -1794,10 +1763,10 @@
     height: 125px;
   }
   .profile-preview-pane > p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .profile-preview-pane > .btn {
-    font-size: 10px;
+    font-size: 12px;
     white-space: normal;
     min-height: 44px;
   }
@@ -1808,10 +1777,10 @@
     font-size: 24px;
   }
   .profile-editor-form .panel-heading p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .profile-editor-form .field > span:first-child {
-    font-size: 12px;
+    font-size: 13px;
   }
   .profile-editor-form .field > input,
   .profile-editor-form .field > textarea,
@@ -1819,10 +1788,10 @@
     font-size: 16px;
   }
   .profile-savebar > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .profile-savebar .btn {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 44px;
   }
   .workspace-shell[data-business-theme] .sidebar nav > a {
@@ -1838,24 +1807,24 @@
     font-size: 51px;
   }
   .artist-site .artist-hero-copy > p {
-    font-size: 14px;
+    font-size: 15px;
   }
   .artist-site .artist-hero .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
     letter-spacing: 0.8px;
   }
   .artist-site .artist-tagline {
     font-size: 17px;
   }
   .artist-site .service-card p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .artist-site .gallery-grid figcaption {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.6;
   }
   .artist-site .artist-header .btn {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 40px;
     padding: 9px;
   }
@@ -1885,10 +1854,10 @@
     display: none;
   }
   .colour-mode-options strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .colour-mode-options small {
-    font-size: 9px;
+    font-size: 12px;
     padding-right: 0;
   }
   .colour-swatches {
@@ -1899,7 +1868,7 @@
     height: 31px;
   }
   .colour-help {
-    font-size: 11px !important;
+    font-size: 13px !important;
   }
   .profile-editor-form .form-grid {
     grid-template-columns: 1fr;
@@ -1922,14 +1891,14 @@
     gap: 13px;
   }
   .profile-editor-form .media-picker .media-picker-actions > .btn {
-    font-size: 11px;
+    font-size: 13px;
     padding: 10px 12px;
   }
   .media-library-link {
-    font-size: 10px;
+    font-size: 12px;
   }
   .media-hint {
-    font-size: 9px !important;
+    font-size: 12px !important;
   }
   .asset-library-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1939,7 +1908,7 @@
     height: 140px;
   }
   .asset-library-grid > button > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .profile-preview-pane {
     display: block;
@@ -1979,10 +1948,10 @@
     margin: 12px 0;
   }
   .brand-preview .brand-preview-hero p {
-    font-size: 8px;
+    font-size: 12px;
   }
   .brand-preview-cta {
-    font-size: 6px;
+    font-size: 12px;
     padding: 8px;
     gap: 5px;
     white-space: nowrap;
@@ -1991,20 +1960,20 @@
     width: 10px;
   }
   .brand-preview-services strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .brand-preview-services p {
-    font-size: 7px !important;
+    font-size: 12px !important;
   }
   .brand-preview-services > div {
     padding: 12px;
   }
   .profile-preview-pane > p {
-    font-size: 11px;
+    font-size: 13px;
     margin: 15px 0;
   }
   .profile-preview-pane > .btn {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 44px;
   }
   .profile-savebar {
@@ -2018,11 +1987,11 @@
     justify-content: space-between;
   }
   .profile-savebar .btn {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 44px;
   }
   .profile-savebar > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .profile-editor-layout {
     gap: 20px;
@@ -2052,87 +2021,68 @@
   }
   .workspace-shell .btn {
     min-height: 44px;
-    font-size: 12px;
+    font-size: 13px;
     white-space: normal;
   }
   .workspace-shell .icon-btn {
     min-height: 44px;
     min-width: 44px;
   }
-  .workspace-shell .workspace-header-right .small-btn {
-    min-height: 44px;
-    font-size: 10px;
-    padding: 9px 10px;
-  }
   .workspace-shell .page-heading > .btn {
     min-height: 44px;
-    font-size: 12px;
+    font-size: 13px;
     padding: 11px 15px;
   }
   .workspace-shell .page-heading p {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
-  }
-  .workspace-shell .workspace-welcome p,
-  .workspace-shell .workspace-welcome a {
-    font-size: 11px;
-    line-height: 1.8;
-  }
-  .workspace-shell .workspace-welcome .eyebrow {
-    font-size: 8px;
-    white-space: normal;
   }
   .workspace-shell .stat > div {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.5;
   }
   .workspace-shell .stat > small {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.7;
   }
   .workspace-shell .panel-heading p,
   .workspace-shell .panel .empty p {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.8;
   }
   .workspace-shell .panel-heading > .text-link {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 44px;
     white-space: normal;
   }
   .workspace-shell .activity-list strong,
   .workspace-shell .opportunities strong {
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
   }
   .workspace-shell .activity-list p,
   .workspace-shell .activity-list small,
   .workspace-shell .opportunities > a > div > span {
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.8;
   }
   .workspace-shell .opportunities .badge {
-    font-size: 9px;
+    font-size: 12px;
   }
   .workspace-shell .opportunities > a {
     flex-wrap: wrap;
   }
-  .workspace-shell .setup-checklist > a {
-    min-height: 44px;
-    font-size: 13px;
-  }
   .workspace-shell .field > span:first-child,
   .workspace-shell .profession-options > label {
-    font-size: 12px;
+    font-size: 13px;
   }
-  .workspace-shell .field > small,
-  .workspace-shell .workspace-footer {
-    font-size: 10px;
+  .workspace-shell .field > small {
+    font-size: 12px;
     line-height: 1.7;
   }
   .workspace-shell .filter-chips > button {
     min-height: 44px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .colour-swatches {
     gap: 8px;

@@ -256,7 +256,7 @@ function BrandIdentity({ campaign: c }) {
       )}
       <div>
         <strong>{c.brand}</strong>
-        <small>PARTNER FEATURE</small>
+        <small>Partner feature</small>
       </div>
     </div>
   );
@@ -279,7 +279,7 @@ export function SponsorCard({
     >
       <div className="sponsor-card-top">
         <span>
-          <Sparkles size={12} /> {preview ? "PREVIEW" : "A LITTLE DISCOVERY"}
+          <Sparkles size={12} /> {preview ? "PREVIEW" : "A little discovery"}
         </span>
         <div>
           {onCompact && (
@@ -552,7 +552,6 @@ export function SponsorsPage({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="GOOD BRANDS. GOOD COMPANY."
         title="Your partner picks"
         description="Give a business you believe in a little space beside your own."
         action={
@@ -563,7 +562,6 @@ export function SponsorsPage({ data: d, refresh }) {
       />
       <div className="sponsor-owner-intro">
         <div>
-          <span className="eyebrow">A LITTLE DISCOVERY. A LOT OF TASTE.</span>
           <h2>
             Share what’s worth
             <br />

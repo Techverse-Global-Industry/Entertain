@@ -7,6 +7,7 @@ import {
   useParams,
   useLocation,
   Navigate,
+  Link,
 } from "react-router-dom";
 import { Providers, Loading, ErrorState, useSession } from "./lib";
 import {
@@ -20,13 +21,9 @@ import {
   InvitePage,
   SetupPage,
   WorkspacePicker,
-  SiteFooter,
 } from "./public";
-import "./styles.css";
-import "./themes.css";
-import "./sponsors.css";
-import "./professions.css";
-import "./site-flow.css";
+import { ThemeProvider, SkipLink } from "./ui";
+import "./app.css";
 const Dashboard = lazy(() => import("./dashboard"));
 const Admin = lazy(() => import("./admin"));
 const Delivery = lazy(() =>
@@ -91,6 +88,25 @@ function ProtectedPage({ children, adminOnly = false }) {
       session.memberships.some((membership) => membership.slug === slug);
   return allowed ? children : <Navigate to="/workspaces" replace />;
 }
+function NotFound() {
+  return (
+    <main id="main" className="grid min-h-dvh place-items-center bg-paper px-5 text-center">
+      <div className="max-w-md">
+        <p className="font-display text-8xl leading-none font-[400] text-brand italic">404</p>
+        <h1 className="mt-4 font-display text-4xl font-[460] tracking-[-0.03em] text-ink">This page isn’t here.</h1>
+        <p className="mt-3 text-[15px] text-muted">
+          The link may be old or mistyped. Check the address, or go back to somewhere familiar.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/" className="btn btn-primary">Go to the home page</Link>
+          <button type="button" className="btn btn-outline" onClick={() => window.history.back()}>
+            Go back
+          </button>
+        </div>
+      </div>
+    </main>
+  );
+}
 function AppRoutes() {
   return (
     <Suspense fallback={<Loading />}>
@@ -136,14 +152,7 @@ function AppRoutes() {
         />
         <Route
           path="*"
-          element={
-            <div className="app-error">
-              <ErrorState
-                error="This page doesn’t exist. Check the address or return to the home page."
-                retry={() => window.location.assign("/")}
-              />
-            </div>
-          }
+          element={<NotFound />}
         />
       </Routes>
     </Suspense>
@@ -151,11 +160,13 @@ function AppRoutes() {
 }
 createRoot(document.getElementById("root")).render(
   <Boundary>
-    <BrowserRouter>
-      <Providers>
-        <AppRoutes />
-        <SiteFooter />
-      </Providers>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Providers>
+          <SkipLink />
+          <AppRoutes />
+        </Providers>
+      </BrowserRouter>
+    </ThemeProvider>
   </Boundary>,
 );

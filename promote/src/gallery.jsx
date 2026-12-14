@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import { Modal } from "./lib";
+import { Tilt } from "./ui";
 export function PortfolioGallery({ business }) {
   const images = (business.gallery || []).filter((image) => image.url),
     [selected, setSelected] = useState(null),
@@ -33,7 +34,7 @@ export function PortfolioGallery({ business }) {
     <>
       <div className="gallery-grid">
         {images.map((item, index) => (
-          <figure key={item.url + "-" + index}>
+          <Tilt as="figure" max={5} key={item.url + "-" + index}>
             <button
               className="portfolio-image"
               type="button"
@@ -62,7 +63,7 @@ export function PortfolioGallery({ business }) {
                 <ArrowUpRight size={17} />
               </span>
             </button>
-          </figure>
+          </Tilt>
         ))}
       </div>
       {image && (

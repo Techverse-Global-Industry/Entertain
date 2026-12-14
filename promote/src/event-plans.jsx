@@ -67,7 +67,6 @@ export default function EventPlans({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="EVERY DETAIL HAS ITS MOMENT"
         title="Your event plans"
         description="Keep the checklist, responsibilities and run of show together. These plans are private to your permitted team."
         action={
@@ -94,7 +93,7 @@ export default function EventPlans({ data: d }) {
               <div className="row-between">
                 <span className="eyebrow">
                   {events.find((event) => event.id === plan.eventId)?.title ||
-                    "PRIVATE EVENT PLAN"}
+                    "Private event plan"}
                 </span>
                 <Badge>
                   {done} / {plan.tasks.length} done

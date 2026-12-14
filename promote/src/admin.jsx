@@ -67,6 +67,8 @@ import {
 } from "./lib";
 import { CurrencyField, AccountsEditor } from "./forms";
 import { PaymentReview } from "./dashboard";
+import { AppShell } from "./shell";
+import { cx, Reveal, Tilt, CountUp } from "./ui";
 
 const nav = [
   ["overview", "Platform overview", LayoutDashboard],
@@ -84,8 +86,7 @@ export default function Admin() {
     navigate = useNavigate(),
     remote = useRemote(
       session.user?.role === "admin" ? "/api/admin/overview" : null,
-    ),
-    [mobile, setMobile] = useState(false);
+    );
   const live = useLive(remote.data ? "__admin" : null, remote.refresh);
   if (session.loading) return <Loading />;
   if (!session.user) return <Navigate to="/login" replace />;
@@ -100,140 +101,80 @@ export default function Admin() {
     await session.refresh();
     navigate("/");
   };
+  const item = ([id, label, Icon]) => ({ to: `/admin/${id}`, label, icon: Icon, active: tab === id });
+  const groups = [
+    { label: null, items: nav.slice(0, 1).map(item) },
+    { label: "Businesses", items: [...nav.slice(1, 3).map(item), { to: "/admin/businesses?create=1", label: "Create workspace", icon: Plus, active: false }] },
+    { label: "Platform", items: nav.slice(3).map(item) },
+  ];
   return (
-    <div className="workspace-shell admin-shell">
-      <TenantIdentity />
-      <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
-        <Brand />
-        <div className="business-switch admin-switch">
-          <span className="avatar">
-            <Layers3 size={21} />
+    <AppShell
+      className="admin-shell"
+      navLabel="Techverse administration"
+      toggleLabel="Open administration navigation"
+      groups={groups}
+      breadcrumb={["Techverse", nav.find((n) => n[0] === tab)?.[1] || "Overview"]}
+      live={live}
+      user={session.user}
+      onLogout={logout}
+      footerNote="One platform. A world of possibilities."
+      identity={
+        <div className="flex items-center gap-3 rounded-md border border-line bg-paper p-2.5">
+          <span className="grid size-10 place-items-center rounded-[10px] bg-inverse text-on-inverse">
+            <Layers3 size={19} />
           </span>
-          <span>
-            <strong>Techverse</strong>
-            <small>Platform administrator</small>
+          <span className="min-w-0 flex-1">
+            <strong className="block text-sm font-semibold">Techverse</strong>
+            <small className="block text-xs text-muted">Platform administrator</small>
           </span>
-          <ShieldCheck size={18} />
+          <ShieldCheck size={17} className="text-success" />
         </div>
-        <span className="nav-label">THE BIGGER PICTURE</span>
-        <nav aria-label="Techverse administration">
-          {nav.map(([id, label, Icon]) => (
-            <NavLink
-              key={id}
-              to={`/admin/${id}`}
-              className={tab === id ? "active" : ""}
-              onClick={() => setMobile(false)}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-          <Link
-            to="/admin/businesses?create=1"
-            onClick={() => setMobile(false)}
-          >
-            <Plus size={19} />
-            <span>Create workspace</span>
-          </Link>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="admin-sidebar-note">
-            <span className="status-dot" />
-            <strong>
-              {remote.data.settings.billingEnabled
-                ? "BILLING IS ENABLED"
-                : "FREE LAUNCH MODE"}
+      }
+      sidebarExtra={
+        <>
+          <div className="rounded-md border border-line bg-sunken p-3.5">
+            <strong className="flex items-center gap-2 text-[13px] font-semibold">
+              <span className="status-dot" />
+              {remote.data.settings.billingEnabled ? "Billing is enabled" : "Free launch mode"}
             </strong>
-            <p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
               {remote.data.settings.billingEnabled
                 ? "Only assigned plans and invoices apply."
                 : "Businesses can use their enabled features without platform charges."}
             </p>
           </div>
-          <Link to="/workspaces" className="btn btn-secondary full">
-            Business workspaces <ArrowUpRight size={16} />
+          <Link to="/workspaces" className="btn btn-secondary small-btn w-full">
+            Business workspaces <ArrowUpRight size={15} />
           </Link>
-          <button className="user-menu" onClick={logout}>
-            <span className="user-avatar">{session.user.name[0]}</span>
-            <span>
-              <strong>{session.user.name}</strong>
-              <small>Sign out</small>
-            </span>
-            <LogOut size={17} />
-          </button>
-          <span className="powered">THE PLATFORM BEHIND THE PEOPLE ↗</span>
-        </div>
-      </aside>
-      {mobile && (
-        <button
-          className="sidebar-overlay"
-          aria-label="Close sidebar"
-          onClick={() => setMobile(false)}
-        />
+        </>
+      }
+      headerActions={
+        <Link to="/" target="_blank" className="btn btn-secondary small-btn max-sm:hidden">
+          View platform <ArrowUpRight size={15} />
+        </Link>
+      }
+    >
+      <TenantIdentity />
+      {tab === "overview" ? (
+        <AdminOverview data={remote.data} />
+      ) : tab === "businesses" ? (
+        <Businesses data={remote.data} refresh={remote.refresh} />
+      ) : tab === "requests" ? (
+        <WorkspaceRequests />
+      ) : tab === "billing" ? (
+        <AdminBilling data={remote.data} refresh={remote.refresh} />
+      ) : tab === "plans" ? (
+        <Plans data={remote.data} refresh={remote.refresh} />
+      ) : tab === "settings" ? (
+        <PlatformSettings data={remote.data} refresh={remote.refresh} />
+      ) : tab === "domains" ? (
+        <AdminDomains data={remote.data} />
+      ) : tab === "activity" ? (
+        <ActivityPanel data={remote.data} />
+      ) : (
+        <Empty title="Page not found">Choose an area from the sidebar.</Empty>
       )}
-      <div className="workspace-main">
-        <header className="workspace-header">
-          <div>
-            <button
-              className="icon-btn sidebar-toggle"
-              aria-label="Open administration navigation"
-              onClick={() => setMobile(!mobile)}
-            >
-              <Menu size={22} />
-            </button>
-            <span className="breadcrumb">
-              Techverse <ChevronRight size={14} />
-              <strong>
-                {nav.find((n) => n[0] === tab)?.[1] || "Overview"}
-              </strong>
-            </span>
-          </div>
-          <div className="workspace-header-right">
-            <span className={`live-status ${live ? "connected" : ""}`}>
-              <span />
-              {live ? "Live updates" : "Connecting…"}
-            </span>
-            <Link
-              to="/"
-              target="_blank"
-              className="btn btn-secondary small-btn"
-            >
-              View platform <ArrowUpRight size={15} />
-            </Link>
-            <span className="user-avatar">{session.user.name[0]}</span>
-          </div>
-        </header>
-        <main className="workspace-content">
-          {tab === "overview" ? (
-            <AdminOverview data={remote.data} />
-          ) : tab === "businesses" ? (
-            <Businesses data={remote.data} refresh={remote.refresh} />
-          ) : tab === "requests" ? (
-            <WorkspaceRequests />
-          ) : tab === "billing" ? (
-            <AdminBilling data={remote.data} refresh={remote.refresh} />
-          ) : tab === "plans" ? (
-            <Plans data={remote.data} refresh={remote.refresh} />
-          ) : tab === "settings" ? (
-            <PlatformSettings data={remote.data} refresh={remote.refresh} />
-          ) : tab === "domains" ? (
-            <AdminDomains data={remote.data} />
-          ) : tab === "activity" ? (
-            <ActivityPanel data={remote.data} />
-          ) : (
-            <Empty title="Page not found">
-              Choose an area from the sidebar.
-            </Empty>
-          )}
-          <footer className="workspace-footer">
-            <span>One platform. A world of possibilities.</span>
-            <span>
-              Techverse <span>✳</span>
-            </span>
-          </footer>
-        </main>
-      </div>
-    </div>
+    </AppShell>
   );
 }
 function AdminOverview({ data: d }) {
@@ -250,7 +191,6 @@ function AdminOverview({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="THE PLATFORM BEHIND THE PEOPLE"
         title="Good things are taking shape."
         description="Your businesses, their momentum, and everything that keeps it moving."
         action={
@@ -259,56 +199,35 @@ function AdminOverview({ data: d }) {
           </Link>
         }
       />
-      <div className="workspace-welcome admin-welcome">
-        <div>
-          <span className="eyebrow">PROMOTE BY TECHVERSE</span>
-          <h2>
-            One platform.
-            <br />A whole lot of <em>possibility.</em>
+      <section className="relative mb-6 grid overflow-hidden rounded-xl bg-inverse text-on-inverse [background-image:var(--grain)] md:grid-cols-[1.4fr_1fr]">
+        <div aria-hidden="true" className="absolute -top-32 -left-20 size-[420px] rounded-full opacity-45 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }} />
+        <div className="relative p-8 sm:p-10">
+          <h2 className="font-display text-[clamp(2rem,1.5rem+1.8vw,2.875rem)] leading-[1.02] font-[440] tracking-[-0.035em] text-on-inverse">
+            One platform. A whole lot of possibility.
           </h2>
-          <p>Independent names. Individual brands. A shared foundation.</p>
-          <Link to="/admin/businesses">
-            Meet your businesses <ArrowUpRight size={18} />
+          <p className="mt-3 text-[15px] text-on-inverse-muted">Independent names. Individual brands. A shared foundation.</p>
+          <Link to="/admin/businesses" className="btn btn-primary mt-7">
+            Meet your businesses <ArrowUpRight size={17} />
           </Link>
         </div>
-        <div className="admin-welcome-art">
-          <span>✳</span>
-          <div>
-            <strong>{d.businesses.length}</strong>
-            <small>
-              {d.businesses.length === 1 ? "BUSINESS" : "BUSINESSES"} IN THE
-              MAKING
+        <div className="relative grid min-h-[220px] place-items-center p-8 [perspective:1000px]">
+          <Tilt max={12} className="grid aspect-[4/5] w-44 place-content-center rounded-[22px] border border-white/15 bg-white/5 text-center shadow-xl backdrop-blur-md [transform:rotateY(-16deg)_rotateX(8deg)]">
+            <strong className="font-display text-7xl leading-none font-[400] text-on-inverse tabular-nums">
+              <CountUp value={d.businesses.length} />
+            </strong>
+            <small className="mt-2 text-xs text-on-inverse-muted">
+              {d.businesses.length === 1 ? "business" : "businesses"} in the making
             </small>
-          </div>
+          </Tilt>
         </div>
+      </section>
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Business accounts" value={d.businesses.length} icon={Users} detail={`${d.businesses.filter((b) => b.published).length} profiles published`} />
+        <Stat label="Audience subscribers" value={totals.subscribers} icon={Bell} detail="Notification subscriptions across businesses" />
+        <Stat label="Active app devices" value={totals.active} icon={BarChart3} detail="Last 30 days, summed across businesses" />
+        <Stat label="Tickets issued" value={totals.tickets} icon={Ticket} detail="Confirmed admission tickets" />
       </div>
-      <div className="stats-grid">
-        <Stat
-          label="Business accounts"
-          value={d.businesses.length}
-          icon={Users}
-          detail={`${d.businesses.filter((b) => b.published).length} profiles published`}
-        />
-        <Stat
-          label="Audience subscribers"
-          value={totals.subscribers}
-          icon={Bell}
-          detail="Notification subscriptions across businesses"
-        />
-        <Stat
-          label="Active app devices"
-          value={totals.active}
-          icon={BarChart3}
-          detail="Last 30 days, summed across businesses"
-        />
-        <Stat
-          label="Tickets issued"
-          value={totals.tickets}
-          icon={Ticket}
-          detail="Confirmed admission tickets"
-        />
-      </div>
-      <div className="overview-columns">
+      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section className="panel">
           <div className="panel-heading">
             <div>
@@ -319,65 +238,48 @@ function AdminOverview({ data: d }) {
               View all <ArrowRight size={15} />
             </Link>
           </div>
-          <div className="business-overview-list">
+          <ul className="divide-y divide-line">
             {d.businesses.slice(0, 5).map((b) => (
-              <Link key={b.id} to={`/dashboard/${b.slug}`}>
-                <Avatar business={b} />
-                <div>
-                  <strong>{b.name}</strong>
-                  <span>{b.location || "Profile in progress"}</span>
-                </div>
-                <Badge
-                  status={
-                    b.status === "active"
-                      ? b.published
-                        ? "published"
-                        : "draft"
-                      : b.status
-                  }
-                />
-                <ArrowUpRight size={17} />
-              </Link>
+              <li key={b.id}>
+                <Link to={`/dashboard/${b.slug}`} className="group -mx-3 flex items-center gap-4 rounded-sm px-3 py-3 transition-colors hover:bg-sunken">
+                  <Avatar business={b} />
+                  <div className="min-w-0 flex-1">
+                    <strong className="block truncate text-[15px] font-semibold">{b.name}</strong>
+                    <span className="block truncate text-[13px] text-muted">{b.location || "Profile in progress"}</span>
+                  </div>
+                  <Badge status={b.status === "active" ? (b.published ? "published" : "draft") : b.status} />
+                  <ArrowUpRight size={17} className="text-muted transition-transform group-hover:rotate-45 group-hover:text-brand max-sm:hidden" />
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-        <section className="panel getting-ready">
+        <section className="panel">
           <div className="panel-heading">
             <h2>Platform pulse</h2>
-            <Activity size={22} />
+            <Activity size={20} className="text-brand" />
           </div>
-          <div className="pulse-row">
-            <span>New enquiries</span>
-            <strong>{totals.bookings}</strong>
-          </div>
-          <div className="pulse-row">
-            <span>Observed visitor devices</span>
-            <strong>{totals.visitors}</strong>
-          </div>
-          <div className="pulse-row">
-            <span>Accounts on hold</span>
-            <strong>
-              {d.businesses.filter((b) => b.status !== "active").length}
-            </strong>
-          </div>
-          <div className="pulse-row">
-            <span>Platform proofs to review</span>
-            <strong>
-              {d.proofs.filter((p) => p.status === "pending").length}
-            </strong>
-          </div>
-          <div className="billing-mode-note">
-            <span className="status-dot" />
+          <dl className="divide-y divide-line">
+            {[
+              ["New enquiries", totals.bookings],
+              ["Observed visitor devices", totals.visitors],
+              ["Accounts on hold", d.businesses.filter((b) => b.status !== "active").length],
+              ["Platform proofs to review", d.proofs.filter((p) => p.status === "pending").length],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between py-3">
+                <dt className="text-sm text-ink-2">{label}</dt>
+                <dd className="font-display text-2xl font-[480] text-ink tabular-nums">
+                  <CountUp value={value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex gap-3 rounded-md bg-sunken p-3.5">
+            <span className="status-dot mt-1.5" />
             <div>
-              <strong>
-                {d.settings.billingEnabled
-                  ? "Billing is running"
-                  : "Billing is switched off"}
-              </strong>
-              <p>
-                {d.settings.billingEnabled
-                  ? "Assigned invoices control account holds."
-                  : "The free launch stays free until you enable it."}
+              <strong className="text-sm font-semibold">{d.settings.billingEnabled ? "Billing is running" : "Billing is switched off"}</strong>
+              <p className="text-[13px] text-muted">
+                {d.settings.billingEnabled ? "Assigned invoices control account holds." : "The free launch stays free until you enable it."}
               </p>
             </div>
           </div>
@@ -415,7 +317,6 @@ function Businesses({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="INDIVIDUAL BRANDS. ONE FOUNDATION."
         title="Businesses & access"
         description="Onboard people, enable their tools and watch their own spaces take shape."
         action={
@@ -823,7 +724,6 @@ function AdminBilling({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="CHARGE FOR THE TOOLS. SUPPORT THE PEOPLE."
         title="Billing & invoices"
         description="Feature-based bills, verified transfers and scheduled account holds."
         action={
@@ -836,7 +736,7 @@ function AdminBilling({ data: d, refresh }) {
         className={`billing-status ${d.settings.billingEnabled ? "enabled" : ""}`}
       >
         <div>
-          <span className="eyebrow">GLOBAL BILLING CONTROL</span>
+          <span className="eyebrow">Global billing control</span>
           <h2>
             {d.settings.billingEnabled
               ? "Billing is switched on."
@@ -861,7 +761,7 @@ function AdminBilling({ data: d, refresh }) {
           </Button>
         </div>
       </div>
-      <div className="stats-grid three">
+      <div className="three">
         <Stat
           label="Awaiting platform review"
           value={d.proofs.filter((p) => p.status === "pending").length}
@@ -1153,7 +1053,6 @@ function Plans({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="PRICE THE CAPABILITY"
         title="Feature plans"
         description="Set prices around the tools people use. Assign a plan to any business."
         action={
@@ -1407,7 +1306,6 @@ function PlatformSettings({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="SET THE STAGE"
         title="Platform settings"
         description="Manage public discovery and your platform settings."
       />
@@ -1573,7 +1471,6 @@ function AdminDomains({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="THE ADDRESSES BEHIND THE BRANDS"
         title="Platform domains"
         description="Every business gets an address. Custom domains stay tied to their own account."
       />
@@ -1673,7 +1570,6 @@ function ActivityPanel({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="A CLEAR RECORD OF WHAT HAPPENED"
         title="Activity & delivery"
         description="Important actions and notification delivery attempts."
       />
@@ -1707,7 +1603,6 @@ function WorkspaceRequests() {
   return (
     <>
       <PageHeading
-        eyebrow="MESSAGES FROM THE COMMUNITY"
         title="Workspace requests"
         description="Read and follow up on messages from people requesting workspace access."
       />

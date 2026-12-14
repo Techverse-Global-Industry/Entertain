@@ -28,6 +28,7 @@ import {
   Upload,
 } from "lucide-react";
 import { makeTheme } from "../shared/theme.mjs";
+import { CountUp } from "./ui";
 
 export async function api(path, options = {}) {
   if (
@@ -63,7 +64,9 @@ export async function api(path, options = {}) {
     throw new Error("The server returned an unexpected response. Please try again.");
   }
   if (!response.ok) {
-    const error = new Error(data.error || "Request failed.");
+    const error = new Error(
+      data.error || "That didn't work. Check your connection and try again.",
+    );
     error.status = response.status;
     error.data = data;
     throw error;
@@ -92,19 +95,38 @@ function CookieNotice() {
   } = useCookieConsent();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const visible = cookieConsent === null || cookieSettingsOpen;
+  const noticeRef = useRef(null);
+  useEffect(() => {
+    const notice = noticeRef.current;
+    if (!visible || !notice) return;
+    // Reserve room at the end of the page so nothing stays hidden behind the notice.
+    const reserve = () =>
+      (document.body.style.paddingBottom = `${notice.offsetHeight + 24}px`);
+    reserve();
+    const observer = new ResizeObserver(reserve);
+    observer.observe(notice);
+    return () => {
+      observer.disconnect();
+      document.body.style.paddingBottom = "";
+    };
+  }, [visible]);
   if (!visible) return null;
   return (
     <section
-      className="cookie-notice"
+      ref={noticeRef}
+      className="fixed inset-x-3 bottom-3 z-[180] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-xl border border-line bg-surface p-4 text-ink shadow-xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:max-w-[440px] sm:p-6"
+      style={{ animation: "toast-in 420ms var(--ease-out)" }}
       role="dialog"
       aria-modal="false"
       aria-labelledby="cookie-notice-title"
       aria-describedby="cookie-notice-description"
     >
-      <div className="cookie-notice-copy">
-        <span className="eyebrow">YOUR PRIVACY</span>
-        <h2 id="cookie-notice-title">Your cookie and tracking choices</h2>
-        <p id="cookie-notice-description">
+      <div>
+        <span className="eyebrow max-sm:hidden">Your privacy</span>
+        <h2 id="cookie-notice-title" className="font-display text-xl leading-tight font-[500] text-ink sm:text-[22px]">
+          Your cookie and tracking choices
+        </h2>
+        <p id="cookie-notice-description" className="mt-1.5 text-[13px] leading-normal text-ink-2 sm:mt-2 sm:text-sm sm:leading-relaxed">
           Essential first-party cookies keep sign-in, Google sign-in, and secure
           private links working. With your permission, we also use first-party
           usage measurement: a random browser ID and basic page visits, app
@@ -112,7 +134,7 @@ function CookieNotice() {
           do not use third-party analytics pixels or advertising cookies.
         </p>
         {detailsOpen && (
-          <ul className="cookie-notice-details">
+          <ul className="mt-3 list-disc space-y-2 rounded-md bg-sunken py-3 pr-3 pl-7 text-[13px] leading-relaxed text-ink-2 [&_code]:rounded [&_code]:bg-raised [&_code]:px-1 [&_code]:text-xs">
             <li>
               <strong>Always on:</strong> sign-in and secure-delivery cookies;
               short-lived Google sign-in cookies when you choose Google login;
@@ -131,13 +153,13 @@ function CookieNotice() {
           </ul>
         )}
         {cookieStorageError && (
-          <p className="cookie-notice-error" role="status">
+          <p className="form-error mt-3" role="status">
             This browser did not save your choice. It applies for this visit;
             optional tracking stays off until your choice can be saved.
           </p>
         )}
         <button
-          className="cookie-notice-details-toggle"
+          className="mt-2 text-sm font-semibold text-brand underline underline-offset-4"
           type="button"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
@@ -145,7 +167,7 @@ function CookieNotice() {
           {detailsOpen ? "Hide details" : "What do we use?"}
         </button>
       </div>
-      <div className="cookie-notice-actions">
+      <div className="mt-4 flex flex-wrap gap-2 sm:mt-5 [&>.btn]:flex-1">
         {cookieSettingsOpen && cookieConsent !== null && (
           <button
             className="btn btn-outline"
@@ -512,17 +534,30 @@ export function Brand({ dark = false, small = false }) {
   return (
     <Link
       to="/"
-      className={`brand ${dark ? "on-dark" : ""}`}
+      className={`group/brand inline-flex shrink-0 items-center gap-2.5 rounded-sm ${dark ? "text-on-inverse" : "text-ink"}`}
       aria-label={`${name} home`}
     >
-      <span className="brand-mark">
-        {name[0].toLowerCase()}
-        <span>↗</span>
+      <span
+        aria-hidden="true"
+        className="relative grid size-9 place-items-center rounded-[11px] bg-accent font-display text-[26px] leading-none font-semibold text-on-accent italic shadow-[inset_0_-3px_0_rgb(0_0_0/0.14)] transition-transform duration-500 ease-(--ease-spring) group-hover/brand:-rotate-6"
+      >
+        <span className="-mt-1.5">{name[0].toLowerCase()}</span>
+        <span className="absolute top-1 right-1 text-[10px] font-sans not-italic font-bold">
+          ↗
+        </span>
       </span>
-      <span className="brand-word">
-        {name.toLowerCase()}
-        <span className="brand-dot">.</span>
-        {!small && <small>BY TECHVERSE</small>}
+      <span className="flex flex-col leading-none">
+        <span className="font-display text-[25px] font-[560] tracking-[-0.03em]">
+          {name.toLowerCase()}
+          <span className="text-brand">.</span>
+        </span>
+        {!small && (
+          <small
+            className={`mt-1 text-xs font-medium tracking-[0.01em] ${dark ? "text-on-inverse-muted" : "text-muted"}`}
+          >
+            by Techverse
+          </small>
+        )}
       </span>
     </Link>
   );
@@ -559,7 +594,8 @@ export function Field({ label, hint, error, children, className = "" }) {
     .join(" ");
   const control =
     React.isValidElement(children) &&
-    ["input", "textarea", "select"].includes(children.type)
+    (["input", "textarea", "select"].includes(children.type) ||
+      children.type?.isFormControl)
       ? React.cloneElement(children, {
           "aria-labelledby": children.props["aria-labelledby"] || id + "-label",
           ...(describedBy ? { "aria-describedby": describedBy } : {}),
@@ -570,7 +606,14 @@ export function Field({ label, hint, error, children, className = "" }) {
       className={`field ${className}`}
       {...(grouped ? { role: "group", "aria-labelledby": id + "-label" } : {})}
     >
-      <span id={id + "-label"}>{label}</span>
+      <span>
+        <span id={id + "-label"}>{label}</span>
+        {children?.props?.required && !String(label).trim().endsWith("*") && (
+          <span aria-hidden="true" className="ml-0.5 text-danger">
+            *
+          </span>
+        )}
+      </span>
       {control}
       {hint && <small id={id + "-hint"}>{hint}</small>}
       {error && (
@@ -626,7 +669,9 @@ export function Stat({ label, value, icon: Icon, detail }) {
         <span>{label}</span>
         {Icon && <Icon size={18} />}
       </div>
-      <strong>{value ?? "0"}</strong>
+      <strong>
+        <CountUp value={value ?? 0} />
+      </strong>
       <small>{detail}</small>
     </div>
   );
@@ -635,7 +680,15 @@ const modalStack = [];
 let originalBodyOverflow = "";
 export function Modal({ title, children, onClose, wide = false }) {
   const ref = useRef(null),
-    close = useRef(onClose);
+    close = useRef(onClose),
+    edited = useRef(false),
+    [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Clicking outside or pressing Escape must not silently throw away typed work.
+  const requestClose = useRef(() => {});
+  requestClose.current = () => {
+    if (edited.current) setConfirmDiscard(true);
+    else close.current();
+  };
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
@@ -652,7 +705,7 @@ export function Modal({ title, children, onClose, wide = false }) {
       if (modalStack.at(-1) !== dialog) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        close.current();
+        requestClose.current();
       }
       if (event.key === "Tab") {
         const nodes = [
@@ -684,7 +737,12 @@ export function Modal({ title, children, onClose, wide = false }) {
       }
     };
     document.addEventListener("keydown", key);
+    const markEdited = (event) => {
+      if (event.target.closest?.("[role=dialog]") === dialog) edited.current = true;
+    };
+    dialog.addEventListener("input", markEdited);
     return () => {
+      dialog.removeEventListener("input", markEdited);
       const index = modalStack.indexOf(dialog);
       if (index >= 0) modalStack.splice(index, 1);
       document.removeEventListener("keydown", key);
@@ -697,7 +755,7 @@ export function Modal({ title, children, onClose, wide = false }) {
     <div
       className="modal-backdrop"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose.current();
       }}
     >
       <section
@@ -719,9 +777,77 @@ export function Modal({ title, children, onClose, wide = false }) {
             <X size={21} />
           </button>
         </header>
+        {confirmDiscard && (
+          <div
+            role="alertdialog"
+            aria-label="Discard your changes?"
+            className="sticky top-[65px] z-[3] flex flex-wrap items-center justify-between gap-3 border-b border-warning/30 bg-warning-soft px-6 py-3 text-sm text-warning"
+          >
+            <strong className="font-semibold">You have unsaved changes. Discard them?</strong>
+            <span className="flex gap-2">
+              <button type="button" className="btn btn-secondary small-btn" autoFocus onClick={() => setConfirmDiscard(false)}>
+                Keep editing
+              </button>
+              <button type="button" className="btn btn-danger small-btn" onClick={() => close.current()}>
+                Discard
+              </button>
+            </span>
+          </div>
+        )}
         {children}
       </section>
     </div>
+  );
+}
+
+/**
+ * A button for an action that can't be undone. It asks first, says what will
+ * happen, and runs the action only after a clear second choice.
+ */
+export function ConfirmAction({
+  children,
+  title,
+  description,
+  confirmLabel,
+  onConfirm,
+  variant = "ghost",
+  tone = "danger",
+  className = "",
+  icon,
+  disabled,
+}) {
+  const [open, setOpen] = useState(false),
+    [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    try {
+      await onConfirm();
+      setOpen(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <Button variant={variant} className={className} icon={icon} disabled={disabled} onClick={() => setOpen(true)}>
+        {children}
+      </Button>
+      {open && (
+        <Modal title={title} onClose={() => !busy && setOpen(false)}>
+          <div className="modal-body">
+            <p>{description}</p>
+            <div className="modal-actions">
+              <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>
+                Keep it
+              </Button>
+              <Button variant={tone === "danger" ? "danger" : "primary"} busy={busy} onClick={confirm}>
+                {confirmLabel}
+              </Button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 export function useAction() {
@@ -799,11 +925,12 @@ export function Avatar({ business, size = "", className = "" }) {
     </span>
   );
 }
-export function PageHeading({ eyebrow, title, description, action }) {
+// Workspace headings stay plain: the kicker line is reserved for marketing pages.
+export function PageHeading({ meta, title, description, action }) {
   return (
     <div className="page-heading">
       <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        {meta && <p className="mb-1.5 text-sm font-medium text-muted">{meta}</p>}
         <h1>{title}</h1>
         {description && <p>{description}</p>}
       </div>
@@ -1306,6 +1433,14 @@ export function PushButton({ business, privateAlerts = false }) {
     </>
   );
 }
+const PLATFORM_THEME = {
+  background: "#f6f0e6",
+  dark: "#14110f",
+  text: "#1d1916",
+  muted: "#6b5f55",
+  accent: "#c2410c",
+  onAccent: "#ffffff",
+};
 export function TenantIdentity({ business }) {
   const location = useLocation(),
     { cookieConsent } = useCookieConsent();
@@ -1320,14 +1455,19 @@ export function TenantIdentity({ business }) {
       `/api/brand/${slug}/icon.svg`;
     document.querySelector('link[rel="apple-touch-icon"]').href =
       `/api/brand/${slug}/icon.png?size=192&v=${business?.brandVersion || "1"}`;
-    document.querySelector('meta[name="theme-color"]').content = business
-      ? makeTheme(business.accent, business.themeMode).background
-      : "#f5f5ef";
+    const businessBackground =
+      business && makeTheme(business.accent, business.themeMode).background;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.content =
+        businessBackground ||
+        (meta.media.includes("dark")
+          ? PLATFORM_THEME.dark
+          : PLATFORM_THEME.background);
+    });
     if ("serviceWorker" in navigator) {
-      const theme = makeTheme(
-        business?.accent,
-        business ? business.themeMode : "light",
-      );
+      const theme = business
+        ? makeTheme(business.accent, business.themeMode)
+        : PLATFORM_THEME;
       navigator.serviceWorker.ready
         .then((registration) =>
           (

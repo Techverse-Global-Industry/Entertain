@@ -109,7 +109,6 @@ export default function ProfessionalStudio({ data: d, refresh, initialTab }) {
   return (
     <>
       <PageHeading
-        eyebrow="YOUR CRAFT. YOUR OWN SPACE."
         title="Your professional studio"
         description="The right tools for what you do, all under your own brand."
       />
@@ -227,7 +226,7 @@ export default function ProfessionalStudio({ data: d, refresh, initialTab }) {
                     </div>
                     <div>
                       <span className="eyebrow">
-                        {item.collection || item.genre || "SELECTED AUDIO"}
+                        {item.collection || item.genre || "Selected audio"}
                       </span>
                       <h3>{item.title}</h3>
                       <p>{item.artist || b.name}</p>
@@ -994,7 +993,6 @@ function MediaKitEditor({ audience, slug, onDone }) {
       <section className="panel">
         <div className="panel-heading">
           <div>
-            <span className="eyebrow">YOUR REACH, IN YOUR WORDS</span>
             <h2>Your creator media kit</h2>
             <p>
               Add your real audience figures and channels. The website labels

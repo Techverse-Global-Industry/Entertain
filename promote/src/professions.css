@@ -24,7 +24,7 @@
 }
 .profession-role-card p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.8;
 }
 .profession-role-card > a {
@@ -32,7 +32,7 @@
   align-items: center;
   gap: 8px;
   color: var(--brand-ink);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   margin: 18px 16px 0 0;
   min-height: 30px;
@@ -52,7 +52,7 @@
   border-radius: 30px;
   min-height: 44px;
   padding: 10px 17px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   background: var(--surface);
 }
@@ -75,7 +75,7 @@
   margin-bottom: 8px;
 }
 .studio-toolbar p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   max-width: 580px;
 }
@@ -94,7 +94,7 @@
   margin: 26px 0;
 }
 .studio-savebar > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .studio-archive-filter {
@@ -131,7 +131,7 @@
   margin: 6px 0;
 }
 .studio-audio-card p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .studio-audio-card audio {
@@ -148,7 +148,7 @@
 }
 .studio-item-actions .btn {
   min-height: 38px;
-  font-size: 11px;
+  font-size: 13px;
 }
 .studio-item-actions .button-row {
   gap: 6px;
@@ -190,7 +190,7 @@
   margin-bottom: 10px;
 }
 .studio-work-card p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: pre-line;
   display: -webkit-box;
@@ -210,7 +210,7 @@
   margin: 13px 0;
 }
 .studio-package-grid p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .studio-package-grid ul {
@@ -223,7 +223,7 @@
 .studio-package-grid li {
   display: flex;
   gap: 9px;
-  font-size: 12px;
+  font-size: 13px;
   align-items: flex-start;
   line-height: 1.6;
 }
@@ -233,7 +233,7 @@
 }
 .studio-package-grid small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: auto;
 }
 .studio-package-grid .btn {
@@ -295,7 +295,7 @@
 }
 .professional-section .section-top p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   max-width: 530px;
 }
 .professional-section .eyebrow {
@@ -309,7 +309,7 @@
   gap: 12px;
   align-items: center;
   color: var(--brand-ink);
-  font-size: 13px;
+  font-size: 14px;
 }
 .professional-filters {
   border: 0;
@@ -360,7 +360,7 @@
   min-width: 0;
 }
 .sound-track-info > span {
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 1px;
   color: var(--brand-ink);
   text-transform: uppercase;
@@ -371,7 +371,7 @@
 }
 .sound-track-info p,
 .sound-track-info small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
 }
@@ -464,7 +464,7 @@
   color: var(--brand-ink);
 }
 .professional-work-copy p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -474,7 +474,7 @@
 .professional-work-copy > small {
   display: block;
   color: var(--brand-ink);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 18px;
 }
 .professional-work-detail {
@@ -497,7 +497,7 @@
 }
 .professional-work-detail p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
   white-space: pre-line;
 }
 .professional-work-detail small {
@@ -515,7 +515,7 @@
 .professional-work-detail li {
   display: flex;
   gap: 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .professional-work-detail li svg {
@@ -550,12 +550,12 @@
   margin-top: 23px;
 }
 .professional-detail-value h3 {
-  font-size: 13px;
+  font-size: 14px;
   letter-spacing: 0;
   margin-bottom: 10px;
 }
 .professional-detail-value p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   white-space: pre-line;
 }
@@ -565,7 +565,7 @@
   flex-wrap: wrap;
 }
 .professional-tags > span {
-  font-size: 11px;
+  font-size: 13px;
   background: var(--brand-soft);
   color: var(--brand-ink);
   padding: 8px 12px;
@@ -587,14 +587,14 @@
   gap: 15px;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
 }
 .audience-grid article > span > svg {
   color: var(--brand-ink);
 }
 .audience-grid strong {
   display: block;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-heading);
   font-size: 50px;
   letter-spacing: -3px;
   margin: 22px 0 3px;
@@ -602,10 +602,10 @@
 }
 .audience-grid small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .audience-grid p {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 17px;
   color: var(--muted);
 }
@@ -613,12 +613,12 @@
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 20px;
   min-height: 30px;
 }
 .creator-stats-note {
-  font-size: 11px !important;
+  font-size: 13px !important;
   color: var(--muted);
   margin-top: 18px;
 }
@@ -654,7 +654,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text);
 }
 .tour-public-card > section {
@@ -665,7 +665,7 @@
   margin: 12px 0;
 }
 .tour-public-card p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-bottom: 20px;
   display: -webkit-box;
@@ -677,7 +677,7 @@
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 12px 0;
   line-height: 1.6;
@@ -686,7 +686,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--brand-ink);
   border-top: 1px solid var(--border);
   padding-top: 20px;
@@ -718,7 +718,7 @@
   height: 30px;
   border-radius: 50%;
   flex: none;
-  font-size: 12px;
+  font-size: 13px;
 }
 .tour-stop-editor > div {
   flex: 1;
@@ -745,7 +745,7 @@
   margin: 12px 0 20px;
 }
 .tour-itinerary p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   white-space: pre-line;
 }
@@ -762,13 +762,13 @@
   color: var(--brand-ink);
 }
 .tour-meeting strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 .tour-meeting p {
   margin-top: 7px;
 }
 .tour-meeting a {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--brand-ink);
   display: inline-flex;
   gap: 7px;
@@ -809,7 +809,7 @@
   border-radius: 50%;
   background: var(--brand-soft);
   color: var(--brand-ink);
-  font-size: 12px;
+  font-size: 13px;
 }
 .tour-itinerary li h3 {
   font-size: 21px;
@@ -818,7 +818,7 @@
 .tour-itinerary li small {
   display: block;
   color: var(--brand-ink);
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 9px;
 }
 .tour-practical {
@@ -832,7 +832,7 @@
 }
 .tour-practical ul {
   padding-left: 16px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -866,7 +866,7 @@
 }
 .event-performers small {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--brand-ink);
   margin-top: 6px;
 }
@@ -882,7 +882,7 @@
 .booking-inclusions li {
   display: flex;
   gap: 9px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .booking-inclusions svg {
@@ -927,7 +927,7 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  font-size: 12px;
+  font-size: 13px;
 }
 .plan-card-tasks input {
   width: 19px;
@@ -947,14 +947,14 @@
 .plan-card-tasks small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   margin-top: 5px;
 }
 .plan-schedule-note {
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--brand-ink);
   margin-bottom: 20px;
 }
@@ -986,7 +986,7 @@
   margin-bottom: 10px;
 }
 .delivery-owner-intro p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   max-width: 700px;
 }
@@ -1008,12 +1008,12 @@
   margin: 20px 0 13px;
 }
 .delivery-owner-card > p {
-  font-size: 14px;
+  font-size: 15px;
 }
 .delivery-owner-card p > small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .delivery-owner-meta {
   display: flex;
@@ -1022,7 +1022,7 @@
   margin: 20px 0;
 }
 .delivery-owner-meta > span {
-  font-size: 10px;
+  font-size: 12px;
   background: var(--surface-raised);
   border: 1px solid var(--border);
   padding: 7px 9px;
@@ -1034,14 +1034,14 @@
   gap: 6px;
   align-items: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .delivery-owner-card > .button-row {
   margin-top: 22px;
   gap: 6px;
 }
 .delivery-owner-card .btn {
-  font-size: 11px;
+  font-size: 13px;
 }
 .delivery-feedback {
   display: flex;
@@ -1050,7 +1050,7 @@
   padding: 16px;
   border-radius: 8px;
   margin-top: 18px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .delivery-feedback svg {
   color: var(--brand-ink);
@@ -1071,7 +1071,7 @@
   margin-bottom: 15px;
 }
 .delivery-share > p {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
 }
 .delivery-share .copy-box {
@@ -1081,7 +1081,7 @@
 .delivery-share code {
   word-break: break-all;
   white-space: normal;
-  font-size: 11px;
+  font-size: 13px;
 }
 .private-upload-panel {
   display: flex;
@@ -1104,12 +1104,12 @@
   margin-bottom: 10px;
 }
 .private-upload-panel p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin-bottom: 16px;
 }
 .private-upload-panel input {
-  font-size: 12px;
+  font-size: 13px;
   max-width: 100%;
   padding: 10px;
 }
@@ -1155,7 +1155,7 @@
 }
 .delivery-file-picker span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1163,7 +1163,7 @@
 }
 .delivery-file-picker small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   padding: 0 12px;
 }
@@ -1198,7 +1198,7 @@
   display: flex;
   gap: 8px;
   align-items: center;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   flex: none;
 }
@@ -1216,7 +1216,7 @@
   overflow-wrap: anywhere;
 }
 .client-delivery-heading > p {
-  font-size: 14px;
+  font-size: 15px;
   white-space: pre-line;
   color: var(--muted);
   margin-bottom: 22px;
@@ -1233,7 +1233,7 @@
   gap: 8px;
   align-items: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .client-file-grid {
   display: grid;
@@ -1281,7 +1281,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .client-file-caption > button,
@@ -1316,7 +1316,7 @@
 }
 .client-review-panel p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 28px;
 }
 .client-review-panel textarea {
@@ -1329,7 +1329,7 @@
   justify-content: space-between;
   gap: 20px;
   border-top: 1px solid var(--border);
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .client-photo-lightbox {
@@ -1417,7 +1417,7 @@
     gap: 6px;
   }
   .studio-tabs button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 10px 12px;
   }
   .studio-expertise > .panel {
@@ -1438,7 +1438,7 @@
     font-size: 20px;
   }
   .studio-audio-card .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
   }
   .studio-item-actions {
     justify-content: flex-start;
@@ -1464,7 +1464,7 @@
     font-size: 34px;
   }
   .professional-section .section-top p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .professional-section .section-top > .btn {
     align-self: flex-start;
@@ -1487,10 +1487,10 @@
     margin: 6px 0;
   }
   .sound-track-info > span {
-    font-size: 8px;
+    font-size: 12px;
   }
   .sound-track-info small {
-    font-size: 11px;
+    font-size: 13px;
   }
   .sound-track-actions {
     gap: 6px;
@@ -1540,7 +1540,7 @@
     font-size: 41px;
   }
   .audience-grid article > span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .audience-grid article > span > svg {
     width: 15px;
@@ -1622,7 +1622,7 @@
   }
   .private-upload-panel input {
     padding: 8px 0;
-    font-size: 11px;
+    font-size: 13px;
   }
   .private-upload-panel input::file-selector-button {
     max-width: 100%;
@@ -1635,10 +1635,10 @@
     padding-bottom: 18px;
   }
   .client-delivery-header strong {
-    font-size: 14px;
+    font-size: 15px;
   }
   .client-delivery-header > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .client-delivery-main {
     padding-top: 35px;
@@ -1648,7 +1648,7 @@
     font-size: 38px;
   }
   .client-delivery-heading > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .client-file-grid {
     gap: 12px;
@@ -1659,7 +1659,7 @@
   }
   .client-file-caption > span {
     flex: 1 1 100%;
-    font-size: 10px;
+    font-size: 12px;
   }
   .client-file-caption > button,
   .client-file-caption > a {
@@ -1677,7 +1677,7 @@
     align-items: stretch;
   }
   .client-delivery-footer {
-    font-size: 10px;
+    font-size: 12px;
     flex-direction: column;
     gap: 10px;
   }

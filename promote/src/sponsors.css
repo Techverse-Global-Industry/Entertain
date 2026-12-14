@@ -28,7 +28,7 @@
   letter-spacing: -3px;
 }
 .has-sponsor-rail .artist-hero-copy > p {
-  font-size: 13px;
+  font-size: 14px;
 }
 .has-sponsor-rail .artist-photo {
   height: 455px;
@@ -41,21 +41,21 @@
   top: 210px;
 }
 .has-sponsor-rail .artist-hero .eyebrow {
-  font-size: 8px;
-  letter-spacing: 1.4px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
 .has-sponsor-rail .artist-hero .hero-buttons {
   gap: 15px;
 }
 .has-sponsor-rail .artist-hero .btn-lg {
-  font-size: 12px;
+  font-size: 13px;
   padding: 14px 18px;
 }
 .has-sponsor-rail .artist-hero .text-link {
-  font-size: 11px;
+  font-size: 13px;
 }
 .has-sponsor-rail .artist-location {
-  font-size: 10px;
+  font-size: 12px;
 }
 .has-sponsor-rail .artist-site .section-top h2 {
   font-size: 33px;
@@ -67,7 +67,7 @@
   font-size: 23px;
 }
 .has-sponsor-rail .service-card p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .has-sponsor-rail .gallery-grid img {
   height: 330px;
@@ -83,8 +83,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 7px;
-  letter-spacing: 1.4px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   color: var(--muted);
   margin: 0 3px 13px;
 }
@@ -94,7 +94,7 @@
   color: var(--brand-ink);
 }
 .sponsor-rail > p {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.9;
   color: var(--muted);
   text-align: center;
@@ -119,8 +119,8 @@
   gap: 4px;
 }
 .sponsor-card-top > span {
-  font-size: 7px;
-  letter-spacing: 1px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -165,7 +165,7 @@
   height: 100%;
   object-fit: contain;
   display: block;
-  background: #080808;
+  background: var(--inverse);
 }
 .sponsor-media-frame.video.detail {
   aspect-ratio: auto;
@@ -187,12 +187,12 @@
   background: var(--surface-raised);
 }
 .sponsor-media-fallback > span {
-  font-family: "Space Grotesk", Arial, sans-serif;
+  font-family: var(--font-heading);
   font-size: 20px;
   color: var(--text);
 }
 .sponsor-media-fallback > small {
-  font-size: 10px;
+  font-size: 12px;
 }
 .sponsor-video-controls {
   position: absolute;
@@ -211,7 +211,7 @@
   border-radius: 30px;
   background: #000a;
   backdrop-filter: blur(5px);
-  color: #fff;
+  color: var(--on-inverse);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -219,7 +219,7 @@
   padding: 7px 10px;
 }
 .sponsor-video-controls > button > span {
-  font-size: 9px;
+  font-size: 12px;
 }
 .sponsor-video-controls > button:hover {
   background: #000d;
@@ -253,14 +253,14 @@
 }
 .sponsor-brand strong {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
 .sponsor-brand small {
   display: block;
-  font-size: 6px;
-  letter-spacing: 1.2px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
   line-height: 1.7;
   color: var(--muted);
   margin-top: 3px;
@@ -274,7 +274,7 @@
   margin-bottom: 12px;
 }
 .sponsor-card-content > p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
   margin-bottom: 20px;
@@ -288,7 +288,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--brand-ink);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
   text-align: left;
 }
@@ -299,7 +299,7 @@
   transition: transform 0.2s;
 }
 .sponsor-attribution {
-  font-size: 8px;
+  font-size: 12px;
   text-align: center;
   padding: 12px;
   color: var(--muted);
@@ -356,18 +356,18 @@
 }
 .sponsor-strip-copy > small {
   color: var(--brand-ink);
-  font-size: 7px;
-  letter-spacing: 1.2px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
 .sponsor-strip-copy > strong {
   font-size: 15px;
   letter-spacing: -0.3px;
-  font-family: "Space Grotesk", Arial, sans-serif;
+  font-family: var(--font-heading);
   font-weight: 500;
   line-height: 1.4;
 }
 .sponsor-strip-copy > span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
   overflow: hidden;
@@ -380,7 +380,7 @@
   align-items: center;
   gap: 8px;
   color: var(--brand-ink);
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
   padding: 10px 5px;
   flex-shrink: 0;
@@ -401,7 +401,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin: 9px 5px 0 auto;
   padding: 3px;
@@ -421,7 +421,7 @@
   align-items: center;
   gap: 7px;
   color: var(--brand-ink);
-  font-size: 10px;
+  font-size: 12px;
   min-height: 32px;
   border: 1px solid var(--border);
   border-radius: 30px;
@@ -429,7 +429,7 @@
   background: var(--surface);
 }
 .sponsor-reveal > button > span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .sponsor-details {
@@ -443,10 +443,10 @@
   margin-bottom: 20px;
 }
 .sponsor-details .sponsor-brand strong {
-  font-size: 14px;
+  font-size: 15px;
 }
 .sponsor-details .sponsor-brand small {
-  font-size: 8px;
+  font-size: 12px;
 }
 .sponsor-details .sponsor-brand > img,
 .sponsor-details .sponsor-brand > span {
@@ -462,7 +462,7 @@
   color: var(--text) !important;
 }
 .sponsor-details p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.85;
   color: var(--muted) !important;
   white-space: pre-line;
@@ -482,7 +482,7 @@
 .sponsor-details > div:last-child > small {
   display: block;
   text-align: center;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 16px;
   line-height: 1.8;
@@ -525,8 +525,8 @@
   margin-bottom: 24px;
 }
 .sponsor-owner-intro .eyebrow {
-  font-size: 8px;
-  letter-spacing: 1.5px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
   color: var(--brand-ink);
 }
 .sponsor-owner-intro h2 {
@@ -537,7 +537,7 @@
   margin: 18px 0 15px;
 }
 .sponsor-owner-intro p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.85;
   max-width: 440px;
@@ -552,7 +552,7 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--brand-strong);
 }
 .sponsor-intro-rules > span > svg {
@@ -577,7 +577,7 @@
   margin: 9px 0 22px;
 }
 .sponsor-list-toolbar > p {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .sponsor-manager-grid {
@@ -611,7 +611,7 @@
   top: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 9px;
+  font-size: 12px;
 }
 .sponsor-kind {
   display: flex;
@@ -623,7 +623,7 @@
   background: var(--surface);
   color: var(--brand-ink);
   padding: 5px 8px;
-  font-size: 8px;
+  font-size: 12px;
   border: 1px solid var(--border);
   border-radius: 5px;
 }
@@ -631,9 +631,9 @@
   padding: 23px;
 }
 .sponsor-manager-body > .eyebrow {
-  font-size: 8px;
+  font-size: 12px;
   color: var(--brand-ink);
-  letter-spacing: 1.4px;
+  letter-spacing: 0.01em;
 }
 .sponsor-manager-body > h2 {
   font-size: 25px;
@@ -642,7 +642,7 @@
   margin: 15px 0 11px;
 }
 .sponsor-manager-body > p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
 }
@@ -651,7 +651,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   margin: 22px 0 13px;
 }
@@ -659,7 +659,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.8;
   color: var(--muted);
   margin: 0 0 15px;
@@ -671,7 +671,7 @@
   flex-wrap: wrap;
 }
 .sponsor-manager-body .btn {
-  font-size: 9px;
+  font-size: 12px;
   padding: 8px 10px;
   min-height: 33px;
   gap: 6px;
@@ -695,15 +695,15 @@
   color: var(--brand-ink);
 }
 .sponsor-design-note > p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.9;
   color: var(--muted);
 }
 .sponsor-editor-tabs {
   display: flex;
   align-items: center;
-  border: 1px solid var(--border, #dee5d4);
-  background: var(--surface-raised, #eff4e6);
+  border: 1px solid var(--border, var(--border));
+  background: var(--surface-raised, var(--brand-soft));
   padding: 5px;
   border-radius: 8px;
   gap: 5px;
@@ -716,14 +716,14 @@
   justify-content: center;
   flex: 1;
   padding: 12px;
-  font-size: 12px;
-  color: var(--muted, #778b64);
+  font-size: 13px;
+  color: var(--muted, var(--muted));
   border-radius: 5px;
 }
 .sponsor-editor-tabs > button.selected {
-  background: var(--surface, #fff);
+  background: var(--surface, var(--surface));
   box-shadow: 0 2px 6px #00000005;
-  color: var(--text, #435b32);
+  color: var(--text, var(--brand-ink));
 }
 .sponsor-editor-media > h3 {
   font-size: 18px !important;
@@ -741,26 +741,26 @@
 }
 .sponsor-editor-media .media-picker-preview > video {
   object-fit: contain;
-  background: #080808;
+  background: var(--inverse);
 }
 .sponsor-editor > .media-picker {
   margin: 25px 0;
 }
 .sponsor-video-options {
   padding: 13px 18px;
-  background: var(--brand-soft, #eff5e4);
-  border: 1px solid var(--border, #dce8ce);
+  background: var(--brand-soft, var(--brand-soft));
+  border: 1px solid var(--border, var(--border-strong));
   border-radius: 9px;
   margin-bottom: 25px;
 }
 .sponsor-video-options .check-label {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.8;
 }
 .sponsor-publish {
   padding: 16px 18px;
-  background: var(--brand-soft, #eff5e4);
-  border: 1px solid var(--border, #dce8ce);
+  background: var(--brand-soft, var(--brand-soft));
+  border: 1px solid var(--border, var(--border-strong));
   border-radius: 9px;
   align-items: start;
   gap: 12px;
@@ -770,14 +770,14 @@
 }
 .sponsor-publish strong {
   display: block;
-  font-size: 12px;
-  color: var(--text, #465f34);
+  font-size: 13px;
+  color: var(--text, var(--brand-ink));
   font-weight: 500;
 }
 .sponsor-publish small {
   display: block;
-  font-size: 10px;
-  color: var(--muted, #82976e);
+  font-size: 12px;
+  color: var(--muted, var(--muted));
   line-height: 1.8;
   margin-top: 4px;
 }
@@ -794,7 +794,7 @@
   margin: auto;
 }
 .sponsor-editor-preview > p {
-  font-size: 11px;
+  font-size: 13px;
   text-align: center;
   line-height: 1.8;
   color: var(--muted);
@@ -828,7 +828,7 @@
     font-size: 26px;
   }
   .sponsor-card-content > p {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 @media (max-width: 1279px) {
@@ -879,10 +879,10 @@
     font-size: 23px;
   }
   .sponsor-strip-copy > strong {
-    font-size: 14px;
+    font-size: 15px;
   }
   .sponsor-strip-cta {
-    font-size: 10px;
+    font-size: 12px;
   }
   .sponsor-strip-picture {
     height: 46px;
@@ -900,11 +900,11 @@
     border-radius: 10px;
   }
   .sponsor-strip-copy > small {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 0.9px;
   }
   .sponsor-strip-copy > strong {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -942,10 +942,10 @@
   }
   .sponsor-reveal > button {
     min-height: 39px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .sponsor-reveal > button > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .sponsor-mode-link {
     display: none;
@@ -957,7 +957,7 @@
     font-size: 31px;
   }
   .sponsor-details p {
-    font-size: 14px;
+    font-size: 15px;
   }
   .sponsor-manager-grid {
     grid-template-columns: 1fr 1fr;
@@ -974,10 +974,10 @@
     font-size: 34px;
   }
   .sponsor-owner-intro p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .sponsor-intro-rules > span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .sponsor-editor-media .media-picker-preview {
     width: 170px;
@@ -989,11 +989,11 @@
     font-size: 16px;
   }
   .sponsor-editor .field > span:first-child {
-    font-size: 12px;
+    font-size: 13px;
   }
   .sponsor-editor-tabs > button {
     min-height: 44px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .sponsor-preview-scope .modal > header h2 {
     font-size: 21px;
@@ -1013,11 +1013,11 @@
     height: 44px;
   }
   .sponsor-strip-copy > small {
-    font-size: 6px;
+    font-size: 11px;
     letter-spacing: 0.65px;
   }
   .sponsor-strip-copy > strong {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     line-height: 1.45;
   }
@@ -1050,16 +1050,16 @@
     letter-spacing: -1.6px;
   }
   .sponsor-owner-intro .eyebrow {
-    font-size: 7px;
+    font-size: 12px;
   }
   .sponsor-owner-intro p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .sponsor-intro-rules {
     gap: 16px;
   }
   .sponsor-intro-rules > span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .sponsor-intro-star {
     font-size: 270px;
@@ -1079,19 +1079,19 @@
     font-size: 28px;
   }
   .sponsor-manager-body > .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
   }
   .sponsor-manager-body > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .sponsor-manager-meta {
-    font-size: 10px;
+    font-size: 12px;
   }
   .sponsor-manager-body > .button-row {
     gap: 7px;
   }
   .sponsor-manager-body .btn {
-    font-size: 11px;
+    font-size: 13px;
     min-height: 44px;
     padding: 10px 12px;
   }
@@ -1100,7 +1100,7 @@
     width: 40px;
   }
   .sponsor-list-toolbar > p {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.8;
     max-width: 280px;
   }
@@ -1109,7 +1109,7 @@
     gap: 10px;
   }
   .sponsor-design-note > p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .sponsor-design-note > svg {
     width: 19px;
@@ -1126,7 +1126,7 @@
   }
   .sponsor-editor-media .media-picker-actions > .btn {
     width: 100%;
-    font-size: 13px;
+    font-size: 14px;
   }
   .sponsor-editor > .media-picker .media-picker-preview {
     height: 100px;
@@ -1145,23 +1145,23 @@
     font-size: 26px;
   }
   .sponsor-card-content > p {
-    font-size: 13px;
+    font-size: 14px;
   }
   .sponsor-card-top {
     padding: 11px 12px 11px 16px;
   }
   .sponsor-card-top > span {
-    font-size: 7px;
+    font-size: 12px;
   }
   .sponsor-video-controls > button {
     min-height: 39px;
     min-width: 39px;
   }
   .sponsor-video-controls > button > span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .sponsor-more {
-    font-size: 12px;
+    font-size: 13px;
     min-height: 44px;
   }
   .sponsor-details h2 {
@@ -1171,28 +1171,28 @@
     padding: 25px 23px;
   }
   .sponsor-details .sponsor-brand strong {
-    font-size: 14px;
+    font-size: 15px;
   }
   .sponsor-details .btn {
     min-height: 47px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .sponsor-editor .modal-actions .btn {
     width: 100%;
     min-height: 47px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .sponsor-publish {
-    font-size: 12px;
-  }
-  .sponsor-publish strong {
     font-size: 13px;
   }
+  .sponsor-publish strong {
+    font-size: 14px;
+  }
   .sponsor-publish small {
-    font-size: 11px;
+    font-size: 13px;
   }
   .sponsor-video-options .check-label {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 
@@ -1205,7 +1205,7 @@
     justify-content: center;
   }
   .sponsor-strip-copy > small {
-    font-size: 8px;
+    font-size: 12px;
     letter-spacing: 0.5px;
     display: -webkit-box;
     -webkit-box-orient: vertical;

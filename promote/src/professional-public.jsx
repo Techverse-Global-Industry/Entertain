@@ -77,7 +77,7 @@ function AudioTrack({ track, business }) {
         )}
       </div>
       <div className="sound-track-info">
-        <span>{track.collection || track.genre || "SELECTED AUDIO"}</span>
+        <span>{track.collection || track.genre || "Selected audio"}</span>
         <h3>{track.title}</h3>
         <p>
           {track.artist || business.name}
@@ -295,7 +295,7 @@ function MediaKit({ audience, business: b, bookingHref }) {
     >
       <div className="section-top">
         <div>
-          <span className="eyebrow">THE PEOPLE BEHIND THE SCREEN</span>
+          <span className="eyebrow">The people behind the screen</span>
           <h2>Meet my audience.</h2>
           <p>A closer look at the communities I create for.</p>
         </div>
@@ -431,7 +431,7 @@ function TourCard({ tour, business }) {
         </span>
       </div>
       <section>
-        <span className="eyebrow">GUIDED EXPERIENCE</span>
+        <span className="eyebrow">Guided experience</span>
         <h3>{tour.title}</h3>
         <p>{tour.tour?.overview || tour.description}</p>
         <span>
@@ -466,7 +466,7 @@ export function TourInformation({ event }) {
   if (!tour) return null;
   return (
     <section className="tour-itinerary">
-      <span className="eyebrow">YOUR ROUTE, AT A GLANCE</span>
+      <span className="eyebrow">Your route, at a glance</span>
       <h2>The experience.</h2>
       {tour.overview && <p>{tour.overview}</p>}
       <div className="tour-meeting">
@@ -530,7 +530,7 @@ function TourSection({ tours, business }) {
     >
       <div className="section-top">
         <div>
-          <span className="eyebrow">LET'S GO SOMEWHERE GOOD</span>
+          <span className="eyebrow">Let's go somewhere good</span>
           <h2>Your next experience.</h2>
           <p>Choose a departure, explore the route and reserve your place.</p>
         </div>
