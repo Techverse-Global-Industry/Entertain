@@ -27,6 +27,15 @@ import {
   localDate,
   datetime,
 } from "./lib";
+import { useUnsavedChanges, SectionNav } from "./ui";
+const PROFILE_SECTIONS = [
+  ["profile-look", "Look"],
+  ["profile-pictures", "Pictures"],
+  ["profile-story", "Story"],
+  ["profile-contact", "Contact"],
+  ["profile-gallery", "Gallery"],
+  ["profile-publish", "Publish"],
+];
 import { ProofForm } from "./public";
 import { BrandPreview, ColourControls, MainProfessionField } from "./branding";
 import { TourFields, emptyTour } from "./tour-fields";
@@ -111,6 +120,7 @@ export function ProfileEditor({ business: b, refresh }) {
       };
     });
   const dirty = JSON.stringify(form) !== saved;
+  useUnsavedChanges(dirty);
   const submit = (event) => {
     event.preventDefault();
     action.run(async () => {
@@ -132,10 +142,10 @@ export function ProfileEditor({ business: b, refresh }) {
   return (
     <div className="profile-editor-layout">
       <form onSubmit={submit} className="editor-form profile-editor-form">
-        <section className="panel colour-panel">
+        <SectionNav label="Profile sections" sections={PROFILE_SECTIONS} />
+        <section id="profile-look" className="scroll-mt-28 panel colour-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">YOUR LOOK. YOUR RHYTHM.</span>
               <h2>A space that feels like you.</h2>
               <p>Choose the atmosphere, then make the colour your own.</p>
             </div>
@@ -143,7 +153,7 @@ export function ProfileEditor({ business: b, refresh }) {
           </div>
           <ColourControls business={form} onChange={update} />
         </section>
-        <section className="panel">
+        <section id="profile-pictures" className="scroll-mt-28 panel">
           <div className="panel-heading">
             <div>
               <h2>Put a face to the name.</h2>
@@ -183,7 +193,7 @@ export function ProfileEditor({ business: b, refresh }) {
             </div>
           </div>
         </section>
-        <section className="panel">
+        <section id="profile-story" className="scroll-mt-28 panel">
           <div className="panel-heading">
             <div>
               <h2>Your story, in your words.</h2>
@@ -288,7 +298,7 @@ export function ProfileEditor({ business: b, refresh }) {
             </select>
           </Field>
         </section>
-        <section className="panel">
+        <section id="profile-contact" className="scroll-mt-28 panel">
           <div className="panel-heading">
             <div>
               <h2>Let's stay connected.</h2>
@@ -329,7 +339,7 @@ export function ProfileEditor({ business: b, refresh }) {
             )}
           </div>
         </section>
-        <section className="panel">
+        <section id="profile-gallery" className="scroll-mt-28 panel">
           <div className="panel-heading">
             <div>
               <h2>Moments worth sharing.</h2>
@@ -393,7 +403,7 @@ export function ProfileEditor({ business: b, refresh }) {
             ))}
           </div>
         </section>
-        <section className="panel publish-panel">
+        <section id="profile-publish" className="scroll-mt-28 panel publish-panel">
           <div>
             <h3>Ready for your people?</h3>
             <p>
@@ -441,7 +451,7 @@ export function ProfileEditor({ business: b, refresh }) {
       </form>
       <aside className="profile-preview-pane">
         <div className="profile-preview-heading">
-          <span className="eyebrow">YOUR LIVE PREVIEW</span>
+          <span className="eyebrow">Your live preview</span>
           <span className="status-dot" />
         </div>
         <BrandPreview business={form} catalogue={bootstrap?.professions} />
@@ -1387,6 +1397,12 @@ export function BookingDecision({ booking: b, slug, onDone }) {
           </Field>
         </div>
       )}
+      {decision !== "accept" && (
+        <p className="help-note mb-5 border-warning/30 bg-warning-soft text-warning" role="note">
+          The customer will see this on their private booking page. It can't be undone, so add a short message
+          explaining why.
+        </p>
+      )}
       <Field label="Message for the customer">
         <textarea
           name="note"
@@ -1396,8 +1412,16 @@ export function BookingDecision({ booking: b, slug, onDone }) {
       </Field>
       {action.error && <p className="form-error">{action.error}</p>}
       <div className="modal-actions">
-        <Button type="submit" busy={action.busy}>
-          Save decision
+        <Button
+          type="submit"
+          busy={action.busy}
+          variant={decision === "accept" ? "primary" : "danger"}
+        >
+          {decision === "accept"
+            ? "Confirm & send quote"
+            : decision === "decline"
+              ? "Decline request"
+              : "Cancel booking"}
         </Button>
       </div>
     </form>
@@ -1525,9 +1549,11 @@ export function DomainPanel({ data, refresh }) {
                   >
                     Check DNS
                   </Button>
-                  <Button
-                    variant="ghost"
-                    onClick={() =>
+                  <ConfirmAction
+                    title={`Remove ${d.hostname || "this domain"}?`}
+                    description="Visitors using this address will no longer reach your website. You can connect it again later, but DNS will need to be verified again."
+                    confirmLabel="Remove domain"
+                    onConfirm={() =>
                       action.run(async () => {
                         await api(`/api/business/${b.slug}/domains/${d.id}`, {
                           method: "DELETE",
@@ -1537,7 +1563,7 @@ export function DomainPanel({ data, refresh }) {
                     }
                   >
                     Remove
-                  </Button>
+                  </ConfirmAction>
                 </div>
               </div>
             ))}
@@ -1556,7 +1582,7 @@ export function BillingPanel({ data, refresh }) {
         className={`billing-status ${b.status === "billing_hold" ? "held" : ""}`}
       >
         <div>
-          <span className="eyebrow">YOUR TECHVERSE ACCOUNT</span>
+          <span className="eyebrow">Your Techverse account</span>
           <h2>
             {b.status === "billing_hold"
               ? "A payment needs your attention."

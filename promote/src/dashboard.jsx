@@ -69,6 +69,7 @@ import {
   Badge,
   Avatar,
   Modal,
+  ConfirmAction,
   Stat,
   PageHeading,
   PushButton,
@@ -80,6 +81,8 @@ import {
   localDate,
 } from "./lib";
 import { themeStyle } from "../shared/theme.mjs";
+import { AppShell, NavCount } from "./shell";
+import { useTheme, cx, Reveal, Tilt, PasswordInput } from "./ui";
 import { SponsorsPage } from "./sponsors";
 import ProfessionalStudio from "./professional-studio";
 import EventPlans from "./event-plans";
@@ -98,6 +101,12 @@ import {
 
 const isAllowed = (m, p) =>
   m && (["owner", "admin"].includes(m.role) || m.permissions.includes(p));
+const NAV_GROUPS = [
+  [null, ["overview"]],
+  ["Bookings & sales", ["bookings", "calendar", "services", "events", "tours", "scan", "payments"]],
+  ["Your craft", ["studio", "music", "plans", "deliveries"]],
+  ["Audience & team", ["notifications", "sponsors", "analytics", "staff"]],
+];
 const NAV = [
   ["studio", "My professional studio", Layers3, "content", null],
   ["music", "Music & audio", Radio, "content", "music", "audio"],
@@ -130,7 +139,7 @@ export default function Dashboard() {
     remote = useRemote(session.user ? `/api/business/${slug}/dashboard` : null),
     toast = useToast();
   const live = useLive(remote.data ? slug : null, remote.refresh),
-    [mobile, setMobile] = useState(false);
+    { mode } = useTheme();
   if (session.loading) return <Loading />;
   if (!session.user) return <Navigate to={`/login?business=${slug}`} replace />;
   if (remote.loading) return <Loading />;
@@ -159,195 +168,147 @@ export default function Dashboard() {
     await session.refresh();
     navigate(`/p/${slug}`);
   };
+  const item = ([id, label, Icon]) => ({
+    to: `/dashboard/${slug}/${id}`,
+    label,
+    icon: Icon,
+    active: tab === id,
+    badge: id === "bookings" && pending > 0 ? <NavCount>{pending}</NavCount> : null,
+  });
+  const groups = NAV_GROUPS.map(([label, ids]) => ({
+    label,
+    items: ids.map((id) => nav.find((n) => n[0] === id)).filter(Boolean).map(item),
+  })).filter((group) => group.items.length);
+  const settings = [
+    isAllowed(m, "content") && ["profile", "Profile & branding", Settings2],
+    owner && ["domains", "Website address", Globe2],
+    owner && ["billing", "Billing", CreditCard],
+    owner && ["security", "Security", LockKeyhole],
+  ]
+    .filter(Boolean)
+    .map(item);
+  const billingItem = settings.find((s) => s.to.endsWith("/billing"));
+  if (billingItem && b.status === "billing_hold") billingItem.badge = <NavCount tone="danger">!</NavCount>;
+  if (session.user.role === "admin")
+    settings.push({ to: "/admin", label: "Techverse admin", icon: Layers3, active: false });
+  if (settings.length) groups.push({ label: "Settings", items: settings });
+  const titles = {
+    overview: "Overview",
+    profile: "Profile & branding",
+    services: "My services",
+    events: "Events & tickets",
+    scan: "Ticket check-in",
+    staff: "My team",
+    analytics: "Insights",
+    domains: "Website address",
+    studio: "My professional studio",
+    plans: "Event plans",
+    deliveries: "Client deliveries",
+    tours: "Tours & departures",
+    sponsors: "Partners & ads",
+    music: "Music & audio",
+  };
   return (
-    <div
-      className="workspace-shell"
-      data-business-theme="true"
-      style={themeStyle(b, "light")}
-    >
-      <TenantIdentity business={b} />
-      <aside className={`sidebar ${mobile ? "mobile-open" : ""}`}>
-        <Brand />
-        <Link to="/workspaces" className="business-switch">
-          <Avatar business={b} />
-          <span>
-            <strong>{b.name}</strong>
-            <small>
+    <AppShell
+      navLabel="Business workspace"
+      toggleLabel="Open workspace navigation"
+      rootProps={{ "data-business-theme": "true", "data-mode": mode }}
+      style={themeStyle(b, mode)}
+      groups={groups}
+      breadcrumb={[b.name, titles[tab] || tab[0].toUpperCase() + tab.slice(1)]}
+      live={live}
+      user={session.user}
+      onLogout={logout}
+      footerNote="Made for your next big thing."
+      identity={
+        <Link
+          to="/workspaces"
+          className="group flex items-center gap-3 rounded-md border border-line bg-paper p-2.5 transition-colors hover:border-line-strong"
+        >
+          <Avatar business={b} className="size-10! rounded-[10px]!" />
+          <span className="min-w-0 flex-1">
+            <strong className="block truncate text-sm font-semibold text-ink">{b.name}</strong>
+            <small className="block truncate text-xs text-muted">
               {m.role === "staff" ? "Team workspace" : "Business workspace"}
             </small>
           </span>
-          <ChevronDown size={16} />
+          <ChevronDown size={16} className="text-muted transition-transform group-hover:translate-y-0.5" />
         </Link>
-        <span className="nav-label">YOUR WORKSPACE</span>
-        <nav aria-label="Business workspace">
-          {nav.map(([id, label, Icon]) => (
-            <NavLink
-              key={id}
-              to={`/dashboard/${slug}/${id}`}
-              onClick={() => setMobile(false)}
-              className={tab === id ? "active" : ""}
-            >
-              <Icon size={19} />
-              <span>{label}</span>
-              {id === "bookings" && pending > 0 && (
-                <b className="nav-count">{pending}</b>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-        <span className="nav-label">MAKE IT YOURS</span>
-        <nav aria-label="Business settings">
-          {isAllowed(m, "content") && (
-            <NavLink
-              to={`/dashboard/${slug}/profile`}
-              onClick={() => setMobile(false)}
-            >
-              <Settings2 size={19} /> Profile & branding
-            </NavLink>
-          )}
+      }
+      sidebarExtra={<InstallTip business={b} />}
+      headerActions={
+        <>
+          <Link className="btn btn-secondary small-btn max-sm:hidden" to={`/p/${slug}`} target="_blank">
+            View my website <ArrowUpRight size={15} />
+          </Link>
+          <Link className="header-bell icon-btn relative" to={`/dashboard/${slug}/notifications`} aria-label="View notifications">
+            <Bell size={19} />
+            {d.notices.length > 0 && <span className="absolute top-2 right-2 size-2 rounded-full bg-accent ring-2 ring-paper" />}
+          </Link>
+        </>
+      }
+    >
+      <TenantIdentity business={b} />
+      {b.status !== "active" && (
+        <div className="alert-banner">
+          <AlertCircle size={19} />
+          <span>
+            {b.status === "billing_hold"
+              ? "Your account is on a billing hold. Existing tickets remain valid. The owner can submit payment proof in Billing."
+              : "This account has been suspended by Techverse. Contact your administrator."}
+          </span>
           {owner && (
-            <>
-              <NavLink
-                to={`/dashboard/${slug}/domains`}
-                onClick={() => setMobile(false)}
-              >
-                <Globe2 size={19} /> Website address
-              </NavLink>
-              <NavLink
-                to={`/dashboard/${slug}/billing`}
-                onClick={() => setMobile(false)}
-              >
-                <CreditCard size={19} /> Billing{" "}
-                {b.status === "billing_hold" && <span className="red-dot" />}
-              </NavLink>
-              <NavLink
-                to={`/dashboard/${slug}/security`}
-                onClick={() => setMobile(false)}
-              >
-                <LockKeyhole size={19} /> Security
-              </NavLink>
-            </>
+            <Link to={`/dashboard/${slug}/billing`}>
+              View billing <ArrowRight size={15} />
+            </Link>
           )}
-          {session.user.role === "admin" && (
-            <NavLink to="/admin">
-              <Layers3 size={19} /> Techverse admin <ArrowUpRight size={13} />
-            </NavLink>
-          )}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-tip">
-            <Sparkles size={19} />
-            <strong>Your people. Your app.</strong>
-            <p>Let your visitors take your brand home with them.</p>
-            <InstallButton business={b} compact />
-          </div>
-          <button className="user-menu" onClick={logout}>
-            <span className="user-avatar">{session.user.name.slice(0, 1)}</span>
-            <span>
-              <strong>{session.user.name}</strong>
-              <small>Sign out</small>
-            </span>
-            <LogOut size={17} />
-          </button>
-          <span className="powered">POWERED BY TECHVERSE ↗</span>
         </div>
-      </aside>
-      {mobile && (
-        <button
-          className="sidebar-overlay"
-          aria-label="Close sidebar"
-          onClick={() => setMobile(false)}
-        />
       )}
-      <div className="workspace-main">
-        <header className="workspace-header">
-          <div>
-            <button
-              className="icon-btn sidebar-toggle"
-              onClick={() => setMobile(!mobile)}
-              aria-label="Open workspace navigation"
-            >
-              <Menu size={22} />
-            </button>
-            <span className="breadcrumb">
-              Workspace <ChevronRight size={14} />{" "}
-              <strong>
-                {{
-                  overview: "Overview",
-                  profile: "Profile & branding",
-                  services: "My services",
-                  events: "Events & tickets",
-                  scan: "Ticket check-in",
-                  staff: "My team",
-                  analytics: "Insights",
-                  domains: "Website address",
-                }[tab] || tab[0].toUpperCase() + tab.slice(1)}
-              </strong>
-            </span>
-          </div>
-          <div className="workspace-header-right">
-            <span className={`live-status ${live ? "connected" : ""}`}>
-              <span />
-              {live ? "Live updates" : "Connecting…"}
-            </span>
-            <Link
-              className="btn btn-secondary small-btn"
-              to={`/p/${slug}`}
-              target="_blank"
-            >
-              View my website <ArrowUpRight size={15} />
-            </Link>
-            <Link
-              className="header-bell"
-              to={`/dashboard/${slug}/notifications`}
-              aria-label="View notifications"
-            >
-              <Bell size={20} />
-              {d.notices.length > 0 && <span />}
-            </Link>
-            <span className="user-avatar">{session.user.name.slice(0, 1)}</span>
-          </div>
-        </header>
-        <main className="workspace-content">
-          {b.status !== "active" && (
-            <div className="alert-banner">
-              <AlertCircle size={19} />
-              <span>
-                {b.status === "billing_hold"
-                  ? "Your account is on a billing hold. Existing tickets remain valid. The owner can submit payment proof in Billing."
-                  : "This account has been suspended by Techverse. Contact your administrator."}
-              </span>
-              {owner && (
-                <Link to={`/dashboard/${slug}/billing`}>
-                  View billing <ArrowRight size={15} />
-                </Link>
-              )}
-            </div>
-          )}
-          {!permitted ? (
-            <Empty
-              icon={LockKeyhole}
-              title="This page isn’t part of your access"
-            >
-              Ask the business owner if you need additional permissions.
-            </Empty>
-          ) : (
-            <DashboardContent
-              key={`${slug}-${tab}`}
-              tab={tab}
-              data={d}
-              refresh={remote.refresh}
-              session={session}
-            />
-          )}
-          <footer className="workspace-footer">
-            <span>Made for your next big thing.</span>
-            <span>
-              Promote by Techverse <span>✳</span>
-            </span>
-          </footer>
-        </main>
-      </div>
+      {!permitted ? (
+        <Empty icon={LockKeyhole} title="This page isn’t part of your access">
+          Ask the business owner if you need additional permissions.
+        </Empty>
+      ) : (
+        <DashboardContent key={`${slug}-${tab}`} tab={tab} data={d} refresh={remote.refresh} session={session} />
+      )}
+    </AppShell>
+  );
+}
+/** Invitation to install the app; owners can hide it and the choice is remembered. */
+function InstallTip({ business }) {
+  const key = `promote.install-tip.v1.${business.id}`;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "hidden";
+    } catch {
+      return false;
+    }
+  });
+  if (hidden) return null;
+  const hide = () => {
+    setHidden(true);
+    try {
+      localStorage.setItem(key, "hidden");
+    } catch {
+      /* Hidden for this visit only. */
+    }
+  };
+  return (
+    <div className="relative rounded-md border border-line bg-brand-soft p-3.5 pr-10">
+      <button
+        type="button"
+        onClick={hide}
+        className="icon-btn absolute top-1.5 right-1.5 size-8 text-muted"
+        aria-label="Hide the install tip"
+        title="Hide this tip"
+      >
+        <X size={15} />
+      </button>
+      <strong className="flex items-center gap-2 text-[13px] font-semibold text-ink">
+        <Sparkles size={15} className="text-brand" /> Your people. Your app.
+      </strong>
+      <p className="mt-1 mb-2.5 text-xs leading-relaxed text-ink-2">Let your visitors take your brand home with them.</p>
+      <InstallButton business={business} compact />
     </div>
   );
 }
@@ -372,7 +333,6 @@ function DashboardContent({ tab, data: d, refresh, session }) {
       return (
         <>
           <PageHeading
-            eyebrow="MAKE IT UNMISTAKABLY YOU"
             title="Your profile & branding"
             description="Your story, your look, your own corner of the internet."
           />
@@ -403,7 +363,6 @@ function DashboardContent({ tab, data: d, refresh, session }) {
       return (
         <>
           <PageHeading
-            eyebrow="YOUR PLATFORM ACCOUNT"
             title="Billing & access"
             description="Your Techverse invoices, payment proofs and account status."
           />
@@ -414,7 +373,6 @@ function DashboardContent({ tab, data: d, refresh, session }) {
       return (
         <>
           <PageHeading
-            eyebrow="A PLACE WITH YOUR NAME ON IT"
             title="Your website address"
             description="Manage your platform address and connect a domain you own."
           />
@@ -442,7 +400,7 @@ function Overview({ data: d, refresh, session }) {
   return (
     <>
       <PageHeading
-        eyebrow={`${date(new Date().toISOString(), { weekday: "long" }).toUpperCase()}`}
+        meta={date(new Date().toISOString(), { weekday: "long" })}
         title={`Hey ${session.user.name.split(" ")[0]}, let’s make it happen.`}
         description={`Here’s what’s happening in ${b.name}’s world.`}
         action={
@@ -460,75 +418,81 @@ function Overview({ data: d, refresh, session }) {
           )
         }
       />
-      <div className="workspace-welcome">
-        <div>
-          <span className="eyebrow">YOUR BRAND. YOUR LITTLE UNIVERSE.</span>
-          <h2>
-            Great things start
-            <br />
-            with a little more <em>you.</em>
-          </h2>
-          <p>Your bookings, your events, your people. All in one place.</p>
-          <Link to={`/p/${b.slug}`} target="_blank">
-            Take a look at your space <ArrowUpRight size={17} />
-          </Link>
-        </div>
-        <div className="welcome-art">
-          <div className="welcome-asterisk">✳</div>
-          <div className="mini-profile">
-            <Avatar business={b} />
-            <strong>{b.name}</strong>
-            <span>{b.tagline || "Your own space."}</span>
-            <div>
-              <span className="status-dot" />
-              {b.published ? "PROFILE PUBLISHED" : "PROFILE IN PROGRESS"}
-            </div>
+      <div className="mb-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+        <section className="relative grid overflow-hidden rounded-xl border border-line bg-brand-soft sm:grid-cols-[1.25fr_1fr]">
+          <div className="relative z-10 flex flex-col justify-center p-7 sm:p-9">
+            <h2 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.5rem)] leading-[1.05] font-[460] tracking-[-0.03em] text-ink">
+              Great things start with a little more you.
+            </h2>
+            <p className="mt-3 max-w-[40ch] text-[15px] text-ink-2">Your bookings, your events, your people. All in one place.</p>
+            <Link to={`/p/${b.slug}`} target="_blank" className="underlined-link mt-6 self-start">
+              Take a look at your space <ArrowUpRight size={17} />
+            </Link>
           </div>
-          <span className="welcome-orbit">A LITTLE MORE POSSIBLE ↗</span>
-        </div>
+          <div className="relative grid min-h-[230px] place-items-center p-6 [perspective:1000px] max-sm:hidden">
+            <div aria-hidden="true" className="absolute inset-0 opacity-60" style={{ background: "radial-gradient(circle at 60% 50%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 60%)" }} />
+            <Tilt max={10} className="w-[210px] rounded-[22px] border border-line bg-surface p-5 text-center shadow-xl [transform:rotateY(-14deg)_rotateX(6deg)]">
+              <Avatar business={b} className="mx-auto mb-3 size-14!" />
+              <strong className="block font-display text-xl font-[520] text-ink">{b.name}</strong>
+              <span className="mt-0.5 block truncate text-xs text-muted">{b.tagline || "Your own space."}</span>
+              <span className={cx("badge mt-4", b.published ? "published" : "draft")}>
+                {b.published ? "Profile published" : "Profile in progress"}
+              </span>
+            </Tilt>
+          </div>
+        </section>
+        <section className="panel mb-0 flex flex-col">
+          <div className="panel-heading">
+            <div>
+              <h2>{owner ? "Make yourself at home" : "Your workspace"}</h2>
+              <p>{owner ? "A few steps to your next chapter." : "Built around the work you do."}</p>
+            </div>
+            {owner && <ProgressRing value={checks.filter((c) => c[1]).length} total={checks.length} />}
+          </div>
+          {owner ? (
+            <ul className="-mx-2 space-y-0.5">
+              {checks.map(([label, done, target]) => (
+                <li key={label}>
+                  <Link
+                    to={`/dashboard/${b.slug}/${target}`}
+                    className="group flex min-h-11 items-center gap-3 rounded-sm px-2 py-2 transition-colors hover:bg-raised"
+                  >
+                    <span
+                      className={cx(
+                        "grid size-6 shrink-0 place-items-center rounded-full border transition-colors",
+                        done ? "border-success bg-success text-surface" : "border-line-strong text-transparent group-hover:border-brand",
+                      )}
+                    >
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                    <strong className={cx("flex-1 text-sm font-medium", done ? "text-muted line-through decoration-line-strong" : "text-ink")}>{label}</strong>
+                    {!done && <ArrowUpRight size={15} className="text-muted transition-transform group-hover:rotate-45 group-hover:text-brand" />}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">Need a different tool or event? Ask your account owner to update your permissions.</p>
+          )}
+        </section>
       </div>
       {stats ? (
-        <div className="stats-grid">
-          <Stat
-            label="Booking requests"
-            value={stats.bookings}
-            icon={CalendarCheck2}
-            detail={`${pending.length} waiting for a response`}
-          />
-          <Stat
-            label="Tickets issued"
-            value={stats.tickets}
-            icon={Ticket}
-            detail="Confirmed admission tickets"
-          />
-          <Stat
-            label="Event subscribers"
-            value={stats.subscribers}
-            icon={Bell}
-            detail="Subscribed audience devices"
-          />
-          <Stat
-            label="Active app devices"
-            value={stats.activeAppDevices}
-            icon={SmartphoneIcon}
-            detail="Opened your app in the last 30 days"
-          />
+        <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Stat label="Booking requests" value={stats.bookings} icon={CalendarCheck2} detail={`${pending.length} waiting for a response`} />
+          <Stat label="Tickets issued" value={stats.tickets} icon={Ticket} detail="Confirmed admission tickets" />
+          <Stat label="Event subscribers" value={stats.subscribers} icon={Bell} detail="Subscribed audience devices" />
+          <Stat label="Active app devices" value={stats.activeAppDevices} icon={SmartphoneIcon} detail="Opened your app in the last 30 days" />
         </div>
       ) : (
-        <div className="info-banner">
-          <ShieldCheck size={19} /> You’re signed in to {b.name}’s team
-          workspace. Your available tools are in the sidebar.
+        <div className="info-banner mb-6 flex items-center gap-3">
+          <ShieldCheck size={19} /> You’re signed in to {b.name}’s team workspace. Your available tools are in the sidebar.
         </div>
       )}
-      <div className="overview-columns">
+      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>
-                {isAllowed(m, "bookings")
-                  ? "Your next opportunities"
-                  : "Your upcoming events"}
-              </h2>
+              <h2>{isAllowed(m, "bookings") ? "Your next opportunities" : "Your upcoming events"}</h2>
               <p>A little attention goes a long way.</p>
             </div>
             {isAllowed(m, "bookings") && (
@@ -539,132 +503,118 @@ function Overview({ data: d, refresh, session }) {
           </div>
           {isAllowed(m, "bookings") ? (
             pending.length ? (
-              <div className="opportunities">
+              <ul className="divide-y divide-line">
                 {pending.slice(0, 4).map((row) => (
-                  <Link key={row.id} to={`/dashboard/${b.slug}/bookings`}>
-                    <span className="opportunity-icon">
-                      <CalendarCheck2 size={19} />
-                    </span>
-                    <div>
-                      <strong>{row.name}</strong>
-                      <span>
-                        {row.serviceTitle} · {date(row.starts_at)}
+                  <li key={row.id}>
+                    <Link
+                      to={`/dashboard/${b.slug}/bookings`}
+                      className="group -mx-3 flex items-center gap-4 rounded-sm px-3 py-3.5 transition-colors hover:bg-sunken"
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                        <CalendarCheck2 size={18} />
                       </span>
-                    </div>
-                    <Badge status="requested">New enquiry</Badge>
-                    <ArrowUpRight size={17} />
-                  </Link>
+                      <div className="min-w-0 flex-1">
+                        <strong className="block truncate text-[15px] font-semibold text-ink">{row.name}</strong>
+                        <span className="block truncate text-[13px] text-muted">
+                          {row.serviceTitle} · {date(row.starts_at)}
+                        </span>
+                      </div>
+                      <Badge status="requested">New enquiry</Badge>
+                      <ArrowUpRight size={17} className="text-muted transition-transform group-hover:rotate-45 group-hover:text-brand max-sm:hidden" />
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <Empty
-                icon={CalendarCheck2}
-                title="Your next enquiry starts here"
-              >
-                Share your website so people can explore your services and
-                request a date.
+              <Empty icon={CalendarCheck2} title="Your next enquiry starts here" action={<ShareButton slug={b.slug} />}>
+                Share your website so people can explore your services and request a date.
               </Empty>
             )
           ) : d.events.length ? (
-            <div className="opportunities">
+            <ul className="divide-y divide-line">
               {d.events.slice(0, 4).map((e) => (
-                <Link key={e.id} to={`/dashboard/${b.slug}/scan`}>
-                  <Ticket size={20} />
-                  <div>
-                    <strong>{e.title}</strong>
-                    <span>{datetime(e.startsAt)}</span>
-                  </div>
-                  <ArrowUpRight size={17} />
-                </Link>
+                <li key={e.id}>
+                  <Link to={`/dashboard/${b.slug}/scan`} className="group -mx-3 flex items-center gap-4 rounded-sm px-3 py-3.5 hover:bg-sunken">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
+                      <Ticket size={18} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <strong className="block truncate text-[15px] font-semibold">{e.title}</strong>
+                      <span className="text-[13px] text-muted">{datetime(e.startsAt)}</span>
+                    </div>
+                    <ArrowUpRight size={17} className="text-muted" />
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
             <Empty icon={Ticket} title="Ready for the next event">
               Your assigned events will appear here.
             </Empty>
           )}
         </section>
-        <section className="panel getting-ready">
-          <div className="panel-heading">
-            <div>
-              <h2>{owner ? "Make yourself at home" : "Your workspace"}</h2>
-              <p>
-                {owner
-                  ? "A few steps to your next chapter."
-                  : "Built around the work you do."}
-              </p>
+        <div className="flex flex-col gap-6">
+          <section className="panel mb-0">
+            <div className="panel-heading">
+              <div>
+                <h2>Happening in your space</h2>
+                <p>The latest moves, in real time.</p>
+              </div>
+              <Radio size={18} />
             </div>
-            <span className="progress-circle">
-              {checks.filter((c) => c[1]).length}/4
-            </span>
-          </div>
-          {owner ? (
-            <div className="setup-checklist">
-              {checks.map(([label, done, target]) => (
-                <Link key={label} to={`/dashboard/${b.slug}/${target}`}>
-                  <span className={done ? "done" : ""}>
-                    {done ? <Check size={14} /> : null}
-                  </span>
-                  <strong>{label}</strong>
-                  {!done && <ArrowUpRight size={15} />}
-                </Link>
+            <ol className="relative space-y-5 before:absolute before:top-2 before:bottom-2 before:left-[5px] before:w-px before:bg-line">
+              {d.notices.slice(0, 4).map((n) => (
+                <li key={n.id} className="relative flex gap-4 pl-6">
+                  <span className="absolute top-1.5 left-0 size-[11px] rounded-full border-2 border-surface bg-accent" />
+                  <div className="min-w-0 flex-1">
+                    <strong className="block text-sm font-semibold text-ink">{n.title}</strong>
+                    <p className="text-[13px] leading-normal text-muted">{n.body}</p>
+                  </div>
+                  <small className="shrink-0 text-xs text-muted">{date(n.created_at)}</small>
+                </li>
               ))}
+              {!d.notices.length && <p className="pl-6 text-sm text-muted">New bookings, payments and event updates will appear here.</p>}
+            </ol>
+          </section>
+          <section className="relative overflow-hidden rounded-xl bg-inverse p-7 text-on-inverse [background-image:var(--grain)]">
+            <div aria-hidden="true" className="absolute -right-20 -bottom-24 size-64 rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }} />
+            <h3 className="relative font-display text-[1.75rem] leading-[1.08] font-[460] tracking-[-0.025em] text-on-inverse">
+              Your next booking might be one link away.
+            </h3>
+            <p className="relative mt-2 mb-5 text-sm text-on-inverse-muted">Put your website in your bio and share it with your audience.</p>
+            <div className="relative">
+              <ShareButton slug={b.slug} />
             </div>
-          ) : (
-            <p className="muted">
-              Need a different tool or event? Ask your account owner to update
-              your permissions.
-            </p>
-          )}
-          <div className="help-note">
-            <Sparkles size={19} />
-            <span>
-              Small steps.
-              <br />
-              <strong>Big possibilities.</strong>
-            </span>
-          </div>
-        </section>
-      </div>
-      <div className="overview-bottom">
-        <section className="panel">
-          <div className="panel-heading">
-            <div>
-              <h2>Happening in your space</h2>
-              <p>The latest moves, in real time.</p>
-            </div>
-            <Radio size={18} />
-          </div>
-          <div className="activity-list">
-            {d.notices.slice(0, 4).map((n) => (
-              <article key={n.id}>
-                <span className="activity-dot" />
-                <div>
-                  <strong>{n.title}</strong>
-                  <p>{n.body}</p>
-                </div>
-                <small>{date(n.created_at)}</small>
-              </article>
-            ))}
-            {!d.notices.length && (
-              <p className="muted">
-                New bookings, payments and event updates will appear here.
-              </p>
-            )}
-          </div>
-        </section>
-        <section className="share-card">
-          <span className="eyebrow">LET YOUR PEOPLE KNOW</span>
-          <h3>
-            Your next booking
-            <br />
-            might be one link away.
-          </h3>
-          <p>Put your website in your bio and share it with your audience.</p>
-          <ShareButton slug={b.slug} />
-        </section>
+          </section>
+        </div>
       </div>
     </>
+  );
+}
+function ProgressRing({ value, total }) {
+  const r = 20,
+    length = 2 * Math.PI * r,
+    done = total ? value / total : 0;
+  return (
+    <span className="relative grid size-14 shrink-0 place-items-center" role="img" aria-label={`${value} of ${total} steps complete`}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90">
+        <circle cx="24" cy="24" r={r} fill="none" strokeWidth="4" className="stroke-raised" />
+        <circle
+          cx="24"
+          cy="24"
+          r={r}
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          className="stroke-accent transition-[stroke-dashoffset] duration-1000 ease-(--ease-out)"
+          strokeDasharray={length}
+          strokeDashoffset={length * (1 - done)}
+        />
+      </svg>
+      <span className="text-[13px] font-bold text-ink tabular-nums">
+        {value}/{total}
+      </span>
+    </span>
   );
 }
 function SmartphoneIcon(props) {
@@ -674,7 +624,7 @@ function ShareButton({ slug }) {
   const toast = useToast();
   return (
     <Button
-      variant="dark"
+      variant="primary"
       icon={<Copy size={16} />}
       onClick={async () => {
         await navigator.clipboard.writeText(
@@ -697,7 +647,6 @@ function Services({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="WHAT YOU BRING TO THE TABLE"
         title="Your services"
         description="Give people a clear way to book what you do best."
         action={
@@ -791,7 +740,6 @@ function Bookings({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="YOUR NEXT OPPORTUNITY"
         title="Bookings"
         description="From the first enquiry to a confirmed date."
         action={
@@ -878,9 +826,10 @@ function Bookings({ data: d, refresh }) {
         ) : (
           <Empty
             icon={CalendarCheck2}
-            title="A little room for something great"
+            title="No booking requests here yet"
+            action={<ShareButton slug={d.business.slug} />}
           >
-            Booking requests matching this view will appear here.
+            Requests matching this view will appear here. Share your website so people can find your services.
           </Empty>
         )}
       </div>
@@ -968,7 +917,6 @@ function Calendar({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="MAKE ROOM FOR THE GOOD STUFF"
         title="Your calendar"
         description="Accepted dates and time you’ve set aside. Times are shown in your device’s time zone."
         action={
@@ -1160,7 +1108,6 @@ function Events({ data: d, refresh, kind = "event" }) {
   return (
     <>
       <PageHeading
-        eyebrow="GIVE THEM SOMETHING TO LOOK FORWARD TO"
         title={kind === "tour" ? "Tours & departures" : "Events & tickets"}
         description={
           kind === "tour"
@@ -1358,7 +1305,6 @@ function Payments({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="KEEP EVERY TRANSFER ACCOUNTED FOR"
         title="Customer payments"
         description="Review the screenshot, check your account, then confirm receipt."
         action={
@@ -1385,7 +1331,7 @@ function Payments({ data: d, refresh }) {
           </Button>
         </div>
       )}
-      <div className="stats-grid three">
+      <div className="three">
         <Stat
           label="Awaiting review"
           value={d.proofs.filter((p) => p.status === "pending").length}
@@ -1598,7 +1544,6 @@ function Staff({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="GOOD THINGS TAKE GOOD PEOPLE"
         title="Your team"
         description="Invite help. Choose their permissions. Keep control."
         action={
@@ -1676,9 +1621,11 @@ function Staff({ data: d, refresh }) {
                   {i.permissions.join(", ")} · expires {date(i.expires_at)}
                 </p>
               </div>
-              <Button
-                variant="ghost"
-                onClick={() =>
+              <ConfirmAction
+                title="Revoke this invitation?"
+                description={`The link sent to ${i.email} will stop working straight away. You can send a new invitation later.`}
+                confirmLabel="Revoke invitation"
+                onConfirm={() =>
                   action.run(async () => {
                     await api(
                       `/api/business/${d.business.slug}/invitations/${i.id}`,
@@ -1689,7 +1636,7 @@ function Staff({ data: d, refresh }) {
                 }
               >
                 Revoke
-              </Button>
+              </ConfirmAction>
             </div>
           ))}
         </div>
@@ -1774,7 +1721,6 @@ function Notifications({ data: d, refresh }) {
   return (
     <>
       <PageHeading
-        eyebrow="KEEP YOUR PEOPLE CLOSE"
         title="Notifications & updates"
         description="New dates, last-minute details and moments worth sharing."
         action={
@@ -1814,7 +1760,15 @@ function Notifications({ data: d, refresh }) {
             </article>
           ))}
           {!d.notices.length && (
-            <Empty icon={Bell} title="Your next update starts here">
+            <Empty
+              icon={Bell}
+              title="Your next update starts here"
+              action={
+                <Button onClick={() => setCompose(true)} icon={<Plus size={17} />}>
+                  Create announcement
+                </Button>
+              }
+            >
               Publish an announcement to your Events page and notify subscribed
               devices.
             </Empty>
@@ -1876,7 +1830,6 @@ function Analytics({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="GET TO KNOW YOUR MOMENTUM"
         title="Your insights"
         description="Real activity from your website and installed app."
       />
@@ -1933,7 +1886,7 @@ function Analytics({ data: d }) {
             ))}
           </div>
         ) : (
-          <Empty icon={BarChart3} title="Your story is just starting">
+          <Empty icon={BarChart3} title="Your story is just starting" action={<ShareButton slug={d.business.slug} />}>
             Share your website. Activity will appear here as people visit.
           </Empty>
         )}
@@ -1979,21 +1932,19 @@ function Security() {
   };
   return (
     <>
-      <PageHeading eyebrow="KEEP YOUR SPACE YOURS" title="Account security" />
+      <PageHeading title="Account security" />
       <form className="panel narrow-panel" onSubmit={submit}>
         <h2>Change your password</h2>
         <Field label="Current password">
-          <input
+          <PasswordInput
             name="current"
-            type="password"
             required
             autoComplete="current-password"
           />
         </Field>
         <Field label="New password" hint="At least 10 characters.">
-          <input
+          <PasswordInput
             name="password"
-            type="password"
             minLength={10}
             required
             autoComplete="new-password"
@@ -2110,7 +2061,6 @@ function Scanner({ data: d }) {
   return (
     <>
       <PageHeading
-        eyebrow="WELCOME THEM IN"
         title="Ticket check-in"
         description={`You’re checking guests in under ${d.business.name}. Each ticket can be used once.`}
       />
@@ -2172,7 +2122,7 @@ function Scanner({ data: d }) {
           {result ? (
             <div className="scan-result success">
               <CheckCircle2 size={52} />
-              <span className="eyebrow">YOU’RE GOOD TO GO</span>
+              <span className="eyebrow">You’re good to go</span>
               <h2>{result.name}</h2>
               <p>{result.event}</p>
               <Badge>{result.tier}</Badge>

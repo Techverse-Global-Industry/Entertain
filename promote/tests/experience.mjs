@@ -22,6 +22,8 @@ const origin = `http://127.0.0.1:${server.address().port}`,
   page = await context.newPage(),
   errors = [],
   checks = [];
+// Workspace flows start with a saved cookie choice; the consent notice has its own test.
+await context.addInitScript(() => localStorage.setItem("promote.cookie-consent.v1", "rejected"));
 context.setDefaultTimeout(15000);
 context.setDefaultNavigationTimeout(30000);
 const check = (name) => {

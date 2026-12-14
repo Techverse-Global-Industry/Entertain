@@ -92,524 +92,15 @@ import {
   initials,
 } from "./lib";
 
-export const icons = {
-  Mic,
-  Compass,
-  Camera,
-  Disc3,
-  Megaphone,
-  Music2,
-  Smile,
-  Aperture,
-  Video,
-  Sparkles,
-};
-const accountAvatarColors = [
-  "#c5f36b",
-  "#9ed8c8",
-  "#f4c27a",
-  "#d5b5f5",
-  "#f29e9e",
-  "#9fc4f2",
-  "#e9c5a5",
-];
-const accountAvatarColor = (id) => {
-  let hash = 0;
-  for (const character of id || "public-account")
-    hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return accountAvatarColors[hash % accountAvatarColors.length];
-};
-function PublicAccountIdentity({ user }) {
-  return (
-    <div className="public-account" aria-label="Signed-in account">
-      <span
-        className="public-account-avatar"
-        style={{ backgroundColor: accountAvatarColor(user.id) }}
-        aria-hidden="true"
-      >
-        {initials(user.name)}
-      </span>
-      <span className="public-account-name">{user.name}</span>
-    </div>
-  );
-}
-function PublicNav() {
-  const session = useSession(),
-    [menu, setMenu] = useState(false);
-  const publicAccount =
-    session.user &&
-    session.user.role !== "admin" &&
-    !session.memberships.length;
-  const workspaceRequestPath = !session.user
-    ? "/login?return=%2Fworkspaces"
-    : session.user.role === "admin"
-      ? "/admin/businesses?create=1"
-      : "/workspaces";
-  return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <Brand />
-        <nav className={menu ? "open" : ""} aria-label="Main navigation">
-          <a href="/#how-it-works" onClick={() => setMenu(false)}>
-            How it works
-          </a>
-          {session.bootstrap?.directoryEnabled && (
-            <Link to="/discover" onClick={() => setMenu(false)}>
-              Discover talent <ArrowUpRight size={13} />
-            </Link>
-          )}
-          <a href="/#built-for-you" onClick={() => setMenu(false)}>
-            Made for you
-          </a>
-        </nav>
-        <div className="header-actions">
-          {publicAccount ? (
-            <>
-              <PublicAccountIdentity user={session.user} />
-              <Link
-                className="btn btn-dark"
-                to={workspaceRequestPath}
-                onClick={() => setMenu(false)}
-              >
-                Request a workspace <ArrowUpRight size={15} />
-              </Link>
-            </>
-          ) : session.user ? (
-            <Link
-              className="btn btn-dark"
-              to={session.user.role === "admin" ? "/admin" : "/workspaces"}
-            >
-              My workspace <ArrowUpRight size={15} />
-            </Link>
-          ) : (
-            <>
-              <Link
-                className="text-link"
-                to={session.bootstrap?.setupRequired ? "/setup" : "/login"}
-              >
-                {session.bootstrap?.setupRequired
-                  ? "Set up Techverse"
-                  : "Sign in"}
-              </Link>
-              <Link
-                className="btn btn-dark"
-                to={workspaceRequestPath}
-                onClick={() => setMenu(false)}
-              >
-                Request a workspace <ArrowUpRight size={16} />
-              </Link>
-            </>
-          )}
-          <button
-            className="icon-btn mobile-menu"
-            aria-label={menu ? "Close navigation" : "Open navigation"}
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
-export function SiteFooter() {
-  const { bootstrap } = useSession(),
-    { openCookieSettings } = useCookieConsent();
-  return (
-    <footer className="site-footer">
-      <div className="container site-footer-inner">
-        <div className="site-footer-brand">
-          <Brand small />
-          <p>A little more you. A lot more possible.</p>
-        </div>
-        <nav className="site-footer-links" aria-label="Public links">
-          <Link to="/">Home</Link>
-          <Link to="/#how-it-works">How it works</Link>
-          {bootstrap?.directoryEnabled && (
-            <Link to="/discover">Discover talent</Link>
-          )}
-          <Link to="/#built-for-you">Made for you</Link>
-          <Link to="/login">Sign in</Link>
-        </nav>
-        <div className="site-footer-bottom">
-          <span>© {new Date().getFullYear()} Techverse Global</span>
-          <span>Made for people building what comes next.</span>
-          <button type="button" onClick={openCookieSettings}>
-            Cookie settings
-          </button>
-        </div>
-      </div>
-    </footer>
-  );
-}
-export function Platform({ discover = false }) {
-  const { data, error, loading } = useRemote("/api/directory"),
-    session = useSession(),
-    { bootstrap } = session;
-  const workspaceRequestPath = !session.user
-    ? "/login?return=%2Fworkspaces"
-    : session.user.role === "admin"
-      ? "/admin/businesses?create=1"
-      : "/workspaces";
-  const [query, setQuery] = useState(""),
-    [category, setCategory] = useState("all");
-  const businesses = (data?.businesses || []).filter(
-    (b) =>
-      (!query ||
-        `${b.name} ${b.location} ${b.bio}`
-          .toLowerCase()
-          .includes(query.toLowerCase())) &&
-      (category === "all" || b.professions.includes(category)),
-  );
-  const henry = data?.businesses.find((b) => b.slug === "mchenry");
-  return (
-    <div className="platform">
-      <TenantIdentity />
-      <PublicNav />
-      {!discover && (
-        <>
-          <main className="container platform-hero">
-            <div className="hero-copy">
-              <span className="pill">
-                <span className="status-dot" /> BIG ENERGY. YOUR NAME ON IT.
-              </span>
-              <h1>
-                Your talent.
-                <br />
-                Your people.
-                <br />
-                <span className="highlight">Your own stage.</span>
-              </h1>
-              <p>
-                Turn what you do into a place people come back to. Your website,
-                bookings, events and app. All yours.
-              </p>
-              <div className="hero-buttons">
-                <Link
-                  to={workspaceRequestPath}
-                  className="btn btn-dark btn-lg"
-                >
-                  Request a workspace <ArrowUpRight size={19} />
-                </Link>
-                <a href="#discover" className="btn btn-outline btn-lg">
-                  Meet the talent <ArrowRight size={18} />
-                </a>
-              </div>
-              <div className="hero-note">
-                <span className="little-stars">✳</span>
-                <span>
-                  Built for independent talent.
-                  <br />
-                  <strong>Powered by Techverse.</strong>
-                </span>
-              </div>
-            </div>
-            <div className="hero-showcase">
-              <div className="orbit-note">
-                THE WORLD’S YOUR STAGE <span>↘</span>
-              </div>
-              <div className="showcase-frame">
-                <img
-                  src="/media/henry-soiree.jpeg"
-                  alt="MC Henry, event host and nightlife personality"
-                />
-                <div className="showcase-gradient" />
-                <span className="showcase-category">
-                  <span className="status-dot" /> MEET YOUR NEXT HOST
-                </span>
-                <div className="showcase-caption">
-                  <span>MC HENRY</span>
-                  <p>Fine Boy Wey Mumu</p>
-                  <Link
-                    to="/p/mchenry"
-                    className="circle-link"
-                    aria-label="Explore MC Henry’s website"
-                  >
-                    <ArrowUpRight size={27} />
-                  </Link>
-                </div>
-              </div>
-              <div className="floating-app">
-                <div className="mini-app-icon">MH</div>
-                <div>
-                  <strong>MC Henry</strong>
-                  <span>His brand. His own app.</span>
-                </div>
-                <Smartphone size={22} />
-              </div>
-              <div className="floating-booking">
-                <span className="round-icon">
-                  <CalendarCheck2 size={20} />
-                </span>
-                <div>
-                  <strong>From “are you free?”</strong>
-                  <span>to “see you there.”</span>
-                </div>
-                <span className="sparkle-mark">✦</span>
-              </div>
-              <span className="showcase-footnote">
-                A space that feels like you. Because it is.
-              </span>
-            </div>
-          </main>
-          <div className="profession-strip">
-            <div className="container">
-              <span>
-                FOR THE PEOPLE
-                <br />
-                <strong>WHO MAKE IT HAPPEN</strong>
-              </span>
-              <span>
-                <Mic size={20} /> MCs & hosts
-              </span>
-              <span>
-                <Disc3 size={20} /> DJs
-              </span>
-              <span>
-                <Megaphone size={20} /> Promoters
-              </span>
-              <span>
-                <CalendarDays size={20} /> Event organisers
-              </span>
-              <span>
-                <Compass size={20} /> Tour guides
-              </span>
-              <span>
-                <Camera size={20} /> Creators
-              </span>
-            </div>
-          </div>
-        </>
-      )}
-      {bootstrap?.directoryEnabled && (
-        <section
-          id="discover"
-          className={`container discover-section ${discover ? "full-discover" : ""}`}
-        >
-          <div className="section-top">
-            <div>
-              <span className="eyebrow">GOOD PEOPLE. GREAT EXPERIENCES.</span>
-              <h2>
-                {discover
-                  ? "Find your kind of energy."
-                  : "Meet the people behind the moment."}
-              </h2>
-              <p>
-                Find your next host, guide, creative or unforgettable night.
-              </p>
-            </div>
-            {!discover && (
-              <Link to="/discover" className="underlined-link">
-                Explore the directory <ArrowUpRight size={17} />
-              </Link>
-            )}
-          </div>
-          <div className="directory-controls">
-            <div className="filter-chips">
-              {[
-                ["all", "Everyone"],
-                ["mc", "MCs & hosts"],
-                ["dj", "DJs"],
-                ["organiser", "Organisers"],
-                ["guide", "Tour guides"],
-                ["creator", "Creators"],
-              ].map(([id, label]) => (
-                <button
-                  key={id}
-                  className={category === id ? "selected" : ""}
-                  onClick={() => setCategory(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className="search-field">
-              <Search size={17} />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name, city or vibe…"
-                aria-label="Search talent"
-              />
-            </label>
-          </div>
-          {loading ? (
-            <Loading />
-          ) : error ? (
-            <ErrorState error={error} />
-          ) : (
-            <div className="directory-grid">
-              {businesses.map((b) => (
-                <Link to={`/p/${b.slug}`} key={b.id} className="talent-card">
-                  <div className="talent-image">
-                    {b.cover ? (
-                      <img src={b.cover} alt={b.name} />
-                    ) : (
-                      <div
-                        className="talent-monogram"
-                        style={{ background: b.accent }}
-                      >
-                        {initials(b.name)}
-                      </div>
-                    )}
-                    <span className="talent-label">
-                      {b.professions
-                        .map(
-                          (id) =>
-                            bootstrap?.professions
-                              .find((p) => p.id === id)
-                              ?.name.split(" / ")[0],
-                        )
-                        .slice(0, 2)
-                        .join(" · ")}
-                    </span>
-                    <span className="talent-arrow">
-                      <ArrowUpRight size={21} />
-                    </span>
-                  </div>
-                  <div className="talent-details">
-                    <h3>
-                      {b.name}
-                      {b.verified && <ShieldCheck size={17} />}
-                    </h3>
-                    <p>
-                      {b.tagline ||
-                        "Independent talent. Unforgettable experiences."}
-                    </p>
-                    <span>
-                      <MapPin size={14} />
-                      {b.location || "Available for enquiries"}
-                    </span>
-                  </div>
-                </Link>
-              ))}
-              {!businesses.length && (
-                <Empty icon={Search} title="Your next discovery is on its way">
-                  Try another category or search. New businesses will appear
-                  here when they publish their profiles.
-                </Empty>
-              )}
-              <div className="your-space-card">
-                <span className="outline-star">✳</span>
-                <span className="eyebrow">THIS COULD BE YOUR SPACE</span>
-                <h3>
-                  You bring
-                  <br />
-                  the talent.
-                  <br />
-                  We’ll bring
-                  <br />
-                  the platform.
-                </h3>
-                <Link to={workspaceRequestPath} className="btn btn-dark">
-                  Request a workspace <ArrowUpRight size={17} />
-                </Link>
-                <small>Your name. Your look. Your people.</small>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-      {!discover && (
-        <>
-          <section id="how-it-works" className="how-section">
-            <div className="container">
-              <div className="section-top">
-                <div>
-                  <span className="eyebrow">
-                    LESS BACK-AND-FORTH. MORE DOING.
-                  </span>
-                  <h2>
-                    Everything behind
-                    <br />
-                    your next big moment.
-                  </h2>
-                </div>
-                <p>
-                  One home for your work.
-                  <br />A smoother experience for your people.
-                </p>
-              </div>
-              <div className="how-grid">
-                {[
-                  {
-                    n: "01",
-                    icon: Globe2,
-                    title: "Make it your own.",
-                    body: "Add your story, services and photos. Get your own website address and a home-screen app with your name on it.",
-                  },
-                  {
-                    n: "02",
-                    icon: CalendarDays,
-                    title: "Make it happen.",
-                    body: "Take booking requests, confirm availability and review payment screenshots. Run free or paid events with QR tickets.",
-                  },
-                  {
-                    n: "03",
-                    icon: Bell,
-                    title: "Keep your people close.",
-                    body: "Share event updates, send reminders and invite your team. Stay in control from one clear workspace.",
-                  },
-                ].map(({ n, icon: Icon, title, body }) => (
-                  <article key={n}>
-                    <div>
-                      <span>{n}</span>
-                      <Icon size={29} />
-                    </div>
-                    <h3>{title}</h3>
-                    <p>{body}</p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section id="built-for-you" className="container closing-cta">
-            <div>
-              <span className="eyebrow">WHATEVER YOUR STAGE LOOKS LIKE</span>
-              <h2>
-                Stop sending people
-                <br />
-                everywhere.
-                <br />
-                <span>Give them your place.</span>
-              </h2>
-              <Link to={workspaceRequestPath} className="btn btn-dark btn-lg">
-                Request a workspace <ArrowUpRight size={19} />
-              </Link>
-            </div>
-            <div className="profession-cloud">
-              {bootstrap?.professions.map((p, i) => {
-                const Icon = icons[p.icon] || Sparkles;
-                return (
-                  <span key={p.id} className={i % 3 === 0 ? "accent" : ""}>
-                    <Icon size={17} />
-                    {p.name.split(" / ")[0]}
-                  </span>
-                );
-              })}
-            </div>
-          </section>
-        </>
-      )}
-      {discover && bootstrap && !bootstrap.directoryEnabled && (
-        <section className="container">
-          <Empty
-            icon={Search}
-            title="Discovery is currently turned off"
-            action={
-              <Link className="btn btn-dark" to="/">
-                Back to Promote
-              </Link>
-            }
-          >
-            You can still visit an individual business through its own website
-            address.
-          </Empty>
-        </section>
-      )}
-    </div>
-  );
-}
+import {
+  icons,
+  PublicAccountIdentity,
+  PublicNav,
+  SiteFooter,
+  workspaceRequestPathFor,
+} from "./landing";
+export { Platform, SiteFooter } from "./landing";
+import { cx, ThemeToggle, Reveal, Tilt, PasswordInput } from "./ui";
 
 function useBusiness(slugOverride) {
   const params = useParams(),
@@ -724,6 +215,14 @@ function ArtistHeader({ business, flow }) {
     </header>
   );
 }
+function CookieSettingsLink() {
+  const { openCookieSettings } = useCookieConsent();
+  return (
+    <button type="button" onClick={openCookieSettings} className="inline-flex min-h-10 items-center underline-offset-4 hover:underline">
+      Cookie settings
+    </button>
+  );
+}
 function ArtistFooter({ business }) {
   return (
     <footer className="artist-footer container">
@@ -732,9 +231,12 @@ function ArtistFooter({ business }) {
         <span>{"\u2733"}</span>
       </span>
       <p>{business.tagline || "Make it an experience."}</p>
-      <Link to="/">
-        Powered by <strong>Techverse {"\u2197"}</strong>
-      </Link>
+      <span className="flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
+        <CookieSettingsLink />
+        <Link to="/" className="inline-flex min-h-10 items-center">
+          Powered by <strong>Techverse {"\u2197"}</strong>
+        </Link>
+      </span>
     </footer>
   );
 }
@@ -795,7 +297,7 @@ function ProfileServices({ data, flow }) {
     >
       <div className="section-top">
         <div>
-          <span className="eyebrow">LET'S MAKE SOMETHING HAPPEN</span>
+          <span className="eyebrow">Let's make something happen</span>
           <h2>
             {copy.serviceTitle[0]}
             <br />
@@ -808,14 +310,15 @@ function ProfileServices({ data, flow }) {
         {data.services.map((service, index) => {
           const Icon = icons[service.icon] || Sparkles;
           return (
-            <Link
+            <Tilt
+              as={Link}
+              max={6}
               key={service.id}
               to={`/p/${b.slug}/book?service=${service.id}`}
               className="service-card"
             >
               <div>
                 <Icon size={27} />
-                <span>{String(index + 1).padStart(2, "0")}</span>
               </div>
               <h3>{service.title}</h3>
               <p>{service.description}</p>
@@ -825,7 +328,7 @@ function ProfileServices({ data, flow }) {
                   : "Let's discuss your plans"}
                 <ArrowUpRight size={22} />
               </span>
-            </Link>
+            </Tilt>
           );
         })}
       </div>
@@ -868,7 +371,7 @@ function ProfileDates({ business, flow }) {
     >
       <div className="section-top">
         <div>
-          <span className="eyebrow">SEE YOU OUT THERE</span>
+          <span className="eyebrow">See you out there</span>
           <h2>
             {flow.presentation.role.baseId === "musician"
               ? "Catch me live."
@@ -950,7 +453,7 @@ export function Profile({ slugOverride }) {
             <span className="eyebrow">
               <span className="status-dot" />
               {flow.roles
-                .map((role) => role.shortName.toUpperCase())
+                .map((role) => role.shortName)
                 .join(" \u00b7 ")}
             </span>
             <h1>{b.headline || copy.role.title}</h1>
@@ -981,7 +484,7 @@ export function Profile({ slugOverride }) {
                 <div className="artist-initials">{initials(b.name)}</div>
               )}
               <div className="artist-photo-shade" />
-              <span className="artist-photo-sticker">
+              <span className="artist-photo-sticker" aria-hidden="true">
                 {"\u2733"}
                 <small>
                   {copy.sticker[0]}
@@ -994,7 +497,7 @@ export function Profile({ slugOverride }) {
                 <small>{b.location || "Available for enquiries"}</small>
               </div>
             </div>
-            <span className="photo-edge-note">{copy.edge}</span>
+            <span className="photo-edge-note" aria-hidden="true">{copy.edge}</span>
           </div>
         </section>
         {copy.ticker && (
@@ -1018,7 +521,7 @@ export function Profile({ slugOverride }) {
         {b.features.notifications && (
           <section className="container profile-follow">
             <div>
-              <span className="eyebrow">STAY IN THE LOOP</span>
+              <span className="eyebrow">Stay in the loop</span>
               <h2>Updates from {b.name}.</h2>
               <p>
                 Be the first to hear about new event dates and announcements.
@@ -1028,7 +531,7 @@ export function Profile({ slugOverride }) {
           </section>
         )}
         <section id="contact" className="artist-final container">
-          <span>HAVE SOMETHING IN MIND?</span>
+          <span>Have something in mind?</span>
           <h2>
             {copy.contactTitle[0]}
             <br />
@@ -1132,7 +635,7 @@ export function EventsPage() {
   return (
     <ArtistLayout business={b} data={data}>
       <main className="container artist-page">
-        <span className="eyebrow">THE GOOD STUFF HAPPENS HERE</span>
+        <span className="eyebrow">The good stuff happens here</span>
         <div className="section-top">
           <h1>
             Out there.
@@ -1237,7 +740,7 @@ export function BookPage() {
           <Link to={`/p/${slug}`} className="back-link">
             <ArrowLeft size={15} /> Back to {b.name}
           </Link>
-          <span className="eyebrow">SOMETHING GOOD STARTS HERE</span>
+          <span className="eyebrow">Something good starts here</span>
           <h1>
             Tell me
             <br />
@@ -1285,7 +788,11 @@ export function BookPage() {
             </Empty>
           ) : (
             <form onSubmit={submit}>
-              <span className="form-eyebrow">YOUR EXPERIENCE</span>
+              <p className="mb-4 text-[13px] text-muted">
+                Fields marked <span aria-hidden="true" className="text-danger">*</span>
+                <span className="sr-only">with an asterisk</span> are required.
+              </p>
+              <span className="form-eyebrow">Your experience</span>
               <div className="service-selector">
                 {data.services.map((s) => (
                   <button
@@ -1562,7 +1069,7 @@ export function EventPage() {
             </a>
           </div>
           <form className="ticket-checkout" onSubmit={submit}>
-            <span className="eyebrow">YOUR WAY IN</span>
+            <span className="eyebrow">Your way in</span>
             <h2>Make it a date.</h2>
             <p>
               {e.remaining} {e.kind === "tour" ? "tour places" : "ticket(s)"}{" "}
@@ -1822,7 +1329,7 @@ export function GuestPage() {
         <div className="receipt-layout">
           <section className="receipt-card">
             <span className="eyebrow">
-              {isBooking ? "YOUR BOOKING" : "YOUR ORDER"}
+              {isBooking ? "Your booking" : "Your order"}
             </span>
             <h2>{item.serviceTitle || item.eventTitle}</h2>
             <dl>
@@ -1958,32 +1465,42 @@ export function GuestPage() {
 
 function AuthShell({ children, title, subtitle, business }) {
   return (
-    <div className="auth-page">
-      <aside className="auth-story">
+    <div className="grid min-h-dvh bg-paper text-ink lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <aside className="relative isolate flex flex-col justify-between overflow-hidden bg-inverse p-8 text-on-inverse [background-image:var(--grain)] max-lg:hidden xl:p-12">
+        <div aria-hidden="true" className="absolute -bottom-48 -left-40 -z-10 size-[620px] rounded-full opacity-50 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }} />
+        <div aria-hidden="true" className="absolute -top-32 right-[-10%] -z-10 size-[420px] rounded-full opacity-25 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--secondary), transparent)" }} />
         <Brand dark />
-        <div>
-          <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
-          <h1>
-            A little more you.
-            <br />A lot more
-            <br />
-            <em>possible.</em>
-          </h1>
-          <p>
-            Your work, your audience and your next big opportunity. All in your
-            own space.
-          </p>
-          <span className="auth-asterisk">✳</span>
+        <div className="max-w-lg">
+          <p className="enter font-display text-xl text-accent-bright italic">Your next chapter starts here</p>
+          <h2 className="enter mt-4 font-display text-[clamp(3rem,2rem+3vw,4.75rem)] leading-[0.98] font-[430] tracking-[-0.04em] text-on-inverse" style={{ "--i": 1 }}>
+            A little more you. A lot more possible.
+          </h2>
+          <ul className="enter mt-10 space-y-4 text-[15px] text-on-inverse-muted" style={{ "--i": 2 }}>
+            {[
+              [Globe2, "Your own website and home-screen app"],
+              [CalendarCheck2, "Bookings, payments and QR tickets in one place"],
+              [Users, "Invite your team and choose what they can do"],
+            ].map(([Icon, label]) => (
+              <li key={label} className="flex items-center gap-3">
+                <span className="grid size-9 place-items-center rounded-full border border-white/15 bg-white/5 text-accent-bright"><Icon size={17} /></span>
+                {label}
+              </li>
+            ))}
+          </ul>
         </div>
-        <small>Built by Techverse. Made for you.</small>
+        <small className="text-[13px] text-on-inverse-muted">Built by Techverse. Made for you.</small>
       </aside>
-      <main className="auth-main">
-        <Link to={business ? `/p/${business}` : "/"} className="back-link">
-          <ArrowLeft size={16} /> Back to the website
-        </Link>
-        <div className="auth-form">
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
+      <main id="main" className="flex flex-col px-5 py-6 outline-none sm:px-10 lg:px-16">
+        <div className="flex items-center justify-between gap-4">
+          <Link to={business ? `/p/${business}` : "/"} className="back-link">
+            <ArrowLeft size={16} /> Back to the website
+          </Link>
+          <ThemeToggle compact />
+        </div>
+        <div className="mx-auto my-auto w-full max-w-[440px] py-12">
+          <span className="mb-8 inline-flex lg:hidden"><Brand small /></span>
+          <h1 className="font-display text-[clamp(2.25rem,1.8rem+1.6vw,3rem)] leading-[1.02] font-[460] tracking-[-0.035em]">{title}</h1>
+          <p className="mt-3 mb-8 text-[15px] text-muted">{subtitle}</p>
           {children}
         </div>
       </main>
@@ -2039,33 +1556,32 @@ export function LoginPage() {
           <input type="email" name="email" autoComplete="username" required />
         </Field>
         <Field label="Password">
-          <input
-            type="password"
+          <PasswordInput
             name="password"
             autoComplete="current-password"
             required
           />
         </Field>
         {action.error && (
-          <p className="form-error" role="alert">
+          <p className="form-error mb-4 rounded-sm bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
             {action.error}
           </p>
         )}
         <Button
           busy={action.busy}
-          variant="dark"
+          variant="primary"
           type="submit"
-          className="full"
+          className="btn-lg w-full"
         >
           Open my workspace <ArrowRight size={18} />
         </Button>
       </form>
-      <div className="oauth-divider">
-        <span>OR CONTINUE WITH</span>
+      <div className="my-7 flex items-center gap-4 text-[13px] text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+        <span>Or continue with</span>
       </div>
-      <div className="oauth-options">
+      <div>
         <button
-          className="oauth-option"
+          className="btn btn-outline btn-lg w-full"
           type="button"
           onClick={() => {
             setGoogleError("");
@@ -2080,13 +1596,13 @@ export function LoginPage() {
             window.location.assign(url);
           }}
         >
-          <span className="oauth-google-mark" aria-hidden="true">
+          <span className="font-sans text-lg font-bold text-[#4285f4]" aria-hidden="true">
             G
           </span>
           Continue with Google
         </button>
       </div>
-      <p className="oauth-notice">
+      <p className="mt-3 text-center text-[13px] text-muted">
         {params.get("oauth") === "cancelled"
           ? "Google sign-in was cancelled. You can try again."
           : googleAuthEnabled
@@ -2094,18 +1610,18 @@ export function LoginPage() {
             : "Google sign-in is currently unavailable."}
       </p>
       {googleError && (
-        <p className="form-error" role="alert">
+        <p className="form-error mt-3 rounded-sm bg-danger-soft px-4 py-3 text-sm text-danger" role="alert">
           {googleError}
         </p>
       )}
 
       {session.bootstrap?.setupRequired && (
-        <div className="info-banner">
+        <div className="mt-6 rounded-md border border-line bg-brand-soft px-4 py-3 text-sm text-ink-2 [&_a]:font-semibold [&_a]:text-brand [&_a]:underline">
           First time running Techverse?{" "}
           <Link to="/setup">Set up the administrator account.</Link>
         </div>
       )}
-      <p className="small muted">
+      <p className="mt-8 border-t border-line pt-5 text-[13px] leading-relaxed text-muted">
         Staff members: use the email on your invitation. For account recovery,
         contact your Techverse administrator.
       </p>
@@ -2148,9 +1664,8 @@ export function SetupPage() {
           <input name="email" type="email" required autoComplete="username" />
         </Field>
         <Field label="Create a password" hint="At least 10 characters.">
-          <input
+          <PasswordInput
             name="password"
-            type="password"
             required
             minLength={10}
             autoComplete="new-password"
@@ -2223,9 +1738,8 @@ export function InvitePage() {
                 <input name="name" required minLength={2} />
               </Field>
               <Field label="Create your password">
-                <input
+                <PasswordInput
                   name="password"
-                  type="password"
                   required
                   minLength={10}
                   autoComplete="new-password"
@@ -2265,35 +1779,42 @@ export function WorkspacePicker() {
       setSubmitted(true);
     }, "Your message was sent to Techverse");
   };
+  const cardClass =
+    "group relative flex min-h-[180px] flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface p-6 shadow-sm transition-shadow duration-500 hover:shadow-xl";
   return (
-    <div className="workspace-picker container">
-      <Brand />
-      <span className="eyebrow">
-        WELCOME BACK, {session.user.name.toUpperCase()}
-      </span>
-      <h1>
+    <div className="min-h-dvh bg-paper [background-image:var(--grain)]">
+      <PublicNav />
+      <div className="mx-auto w-[min(1040px,calc(100%-40px))] py-14 sm:py-20">
+      <p className="eyebrow">Welcome back, {session.user.name.split(" ")[0]}</p>
+      <h1 className="font-display text-[clamp(2.5rem,1.8rem+3vw,4.25rem)] leading-[1] font-[440] tracking-[-0.04em]">
         Where are we
         <br />
         making things happen?
       </h1>
-      <div className="workspace-cards">
+      <div className="mt-12 mb-10 grid gap-5 [perspective:1200px] sm:grid-cols-2 lg:grid-cols-3">
         {session.user.role === "admin" && (
-          <Link to="/admin">
-            <span className="empty-icon">
-              <Layers3 size={27} />
+          <Tilt as={Link} max={6} to="/admin" className={cardClass}>
+            <span className="grid size-12 place-items-center rounded-full bg-accent text-on-accent">
+              <Layers3 size={22} />
             </span>
-            <h2>Techverse</h2>
-            <p>Manage the whole platform.</p>
-            <ArrowUpRight />
-          </Link>
+            <span>
+              <h2 className="font-display text-2xl font-[500]">Techverse</h2>
+              <p className="mt-1 text-sm text-muted">Manage the whole platform.</p>
+            </span>
+            <ArrowUpRight className="absolute top-6 right-6 text-muted transition-transform duration-500 group-hover:rotate-45 group-hover:text-brand" />
+          </Tilt>
         )}
         {session.memberships.map((m) => (
-          <Link to={`/dashboard/${m.slug}`} key={m.id}>
-            <span className="empty-icon">{initials(m.name)}</span>
-            <h2>{m.name}</h2>
-            <Badge>{m.role}</Badge>
-            <ArrowUpRight />
-          </Link>
+          <Tilt as={Link} max={6} to={`/dashboard/${m.slug}`} key={m.id} className={cardClass}>
+            <span className="grid size-12 place-items-center rounded-full bg-brand-soft font-display text-lg font-semibold text-brand">
+              {initials(m.name)}
+            </span>
+            <span>
+              <h2 className="font-display text-2xl font-[500]">{m.name}</h2>
+              <Badge className="mt-2 capitalize">{m.role}</Badge>
+            </span>
+            <ArrowUpRight className="absolute top-6 right-6 text-muted transition-transform duration-500 group-hover:rotate-45 group-hover:text-brand" />
+          </Tilt>
         ))}
       </div>
       {!session.memberships.length && session.user.role !== "admin" && (
@@ -2303,13 +1824,13 @@ export function WorkspacePicker() {
         </Empty>
       )}
       {session.user.role !== "admin" && (
-        <section className="panel workspace-request-panel">
+        <section className="panel max-w-2xl p-7 sm:p-8">
           <h2>Need a workspace?</h2>
-          <p>
+          <p className="-mt-3 mb-6 text-[15px] text-muted">
             Send a message to the Techverse team about the workspace you need.
           </p>
           {submitted ? (
-            <p className="info-banner" role="status">
+            <p className="info-banner rounded-md bg-success-soft px-4 py-3 text-sm text-success" role="status">
               Your message has been sent. The Techverse team can follow up at{" "}
               <strong>{session.user.email}</strong>.
             </p>
@@ -2340,6 +1861,8 @@ export function WorkspacePicker() {
           )}
         </section>
       )}
+      </div>
+      <SiteFooter />
     </div>
   );
 }

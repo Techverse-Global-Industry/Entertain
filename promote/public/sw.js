@@ -1,4 +1,4 @@
-const STATIC_CACHE = "promote-static-v2";
+const STATIC_CACHE = "promote-static-v3";
 const OFFLINE = "/offline.html";
 self.addEventListener("install", (event) => {
   event.waitUntil(

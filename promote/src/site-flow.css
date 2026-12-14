@@ -57,7 +57,7 @@
   margin: 12px 0 9px;
 }
 .profile-follow p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   max-width: 520px;
 }
@@ -307,7 +307,7 @@
   }
   .artist-header.has-profession-nav nav > a {
     min-height: 44px;
-    font-size: 14px;
+    font-size: 15px;
     padding: 8px 12px;
     border-radius: 6px;
   }
@@ -334,7 +334,7 @@
     font-size: 24px;
   }
   .profile-follow p {
-    font-size: 12px;
+    font-size: 13px;
   }
   .profession-photographer .artist-hero,
   .profession-videographer .artist-hero {
