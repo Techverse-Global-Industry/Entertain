@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -39,7 +39,8 @@ import {
   TenantIdentity,
   initials,
 } from "./lib";
-import { cx, Reveal, ThemeToggle, Tilt } from "./ui";
+import { cx, Reveal, ThemeToggle, Tilt, useTheme } from "./ui";
+import { canRun3D, qualityTier, whenIdle } from "./three/capability.js";
 
 export const icons = {
   Mic,
@@ -89,7 +90,7 @@ export function PublicNav() {
   const requestPath = workspaceRequestPathFor(session);
   const close = () => setMenu(false);
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-paper/80 backdrop-blur-xl backdrop-saturate-150">
+    <header data-site-header className="sticky top-0 z-50 border-b border-line/70 bg-paper">
       <div className="relative mx-auto flex min-h-[72px] w-[min(1240px,calc(100%-40px))] flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
         <Brand />
         <nav
@@ -414,6 +415,306 @@ function TalentCard({ business: b, professionNames, index }) {
 
 const shell = "mx-auto w-[min(1240px,calc(100%-40px))]";
 
+const storySteps = [
+  ["It starts with your flyer.", "Your look, your story and your work, on a website with your name on it."],
+  ["Bookings fold right in.", "People request a date. You confirm availability and send the price. No back-and-forth."],
+  ["Tickets print themselves.", "Free or paid events with unique QR tickets, checked in at the door. Scan this one: it’s real."],
+  ["And it all lives in your app.", "Your people keep you on their home screen, with updates when something’s happening."],
+];
+
+function HeroCopy({ requestPath }) {
+  return (
+    <>
+      <p className="enter font-display text-xl text-brand italic" style={{ "--i": 0 }}>
+        For hosts, DJs, guides and everyone who makes the night.
+      </p>
+      <h1
+        className="enter mt-5 font-display text-[clamp(3rem,1.5rem+4.4vw,5.5rem)] leading-[0.95] font-[440] tracking-[-0.045em] text-ink"
+        style={{ "--i": 1 }}
+      >
+        Your talent.
+        <br />
+        Your people.
+        <br />
+        Your own stage.
+      </h1>
+      <p className="enter mt-7 max-w-[46ch] text-lg leading-relaxed text-ink-2" style={{ "--i": 2 }}>
+        Turn what you do into a place people come back to. Your website, bookings, events and app. All yours.
+      </p>
+      <div className="enter mt-9 flex flex-wrap gap-3" style={{ "--i": 3 }}>
+        <Link to={requestPath} className="btn btn-primary btn-lg">
+          Request a workspace <ArrowUpRight />
+        </Link>
+        <a href="#discover" className="btn btn-outline btn-lg">
+          Meet the talent <ArrowRight />
+        </a>
+      </div>
+      <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-ink-2" style={{ "--i": 4 }}>
+        {highlights.map(([Icon, label]) => (
+          <li key={label} className="flex items-center gap-2">
+            <span className="grid size-7 place-items-center rounded-full bg-brand-soft text-brand">
+              <Icon size={14} />
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/**
+ * The hero. Every visitor gets the readable page and the CSS stage first;
+ * capable devices then load the WebGL story ("the lights go down") in the background
+ * and it takes over once its first frame is ready.
+ */
+function useWide() {
+  const query = "(min-width: 1024px)";
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const m = window.matchMedia(query),
+      change = (e) => setWide(e.matches);
+    m.addEventListener("change", change);
+    return () => m.removeEventListener("change", change);
+  }, []);
+  return wide;
+}
+
+function StorySteps({ stepsRef, requestPath, className }) {
+  return (
+    <ol ref={stepsRef} className={className} aria-label="How Promote works">
+      {storySteps.map(([title, body], i) => (
+        <li key={title} className="absolute inset-x-0 top-0 opacity-0">
+          <span className="font-display text-xl text-accent-bright italic">
+            {i + 1} of {storySteps.length}
+          </span>
+          <h2 className="mt-3 font-display text-[clamp(2rem,1.4rem+3vw,4rem)] leading-[1] font-[440] tracking-[-0.035em] text-on-inverse">
+            {title}
+          </h2>
+          <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-on-inverse-muted lg:mt-5 lg:text-lg">{body}</p>
+          {i === storySteps.length - 1 && (
+            <Link to={requestPath} className="btn btn-primary btn-lg mt-6 lg:mt-8">
+              Request a workspace <ArrowUpRight />
+            </Link>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function HeroStory({ requestPath, featured }) {
+  const wide = useWide(),
+    { mode } = useTheme();
+  const [enabled, setEnabled] = useState(false),
+    [ready, setReady] = useState(false);
+  const pinRef = useRef(null),
+    hostRef = useRef(null),
+    darkRef = useRef(null),
+    introRef = useRef(null),
+    scrimRef = useRef(null),
+    stepsRef = useRef(null);
+  useEffect(() => (canRun3D() ? whenIdle(() => setEnabled(true)) : undefined), []);
+  useEffect(() => {
+    if (!enabled) return;
+    let dispose,
+      cancelled = false;
+    import("./three/hero-scene.js")
+      .then(async ({ createHeroScene }) => {
+        if (cancelled || !hostRef.current) return;
+        dispose = await createHeroScene(hostRef.current, {
+          section: pinRef.current,
+          business: featured,
+          tier: qualityTier(),
+          wide,
+          paper: getComputedStyle(document.documentElement).getPropertyValue("--paper").trim() || "#f6f0e6",
+          headerOffset: document.querySelector("[data-site-header]")?.offsetHeight || 72,
+          onReady: () => !cancelled && setReady(true),
+          extendTimeline: (tl) => {
+            if (wide) {
+              tl.to(darkRef.current, { opacity: 1, duration: 1.2, ease: "power1.inOut" }, 1);
+              tl.to(scrimRef.current, { opacity: 1, duration: 1, ease: "power1.inOut" }, 1.2);
+              tl.to(introRef.current, { opacity: 0, y: -48, duration: 0.65, ease: "power2.in" }, 0.85);
+              tl.set(introRef.current, { pointerEvents: "none" }, 1.5);
+            }
+            const steps = [...(stepsRef.current?.children || [])];
+            const at = [
+              [1.6, 2.6],
+              [2.75, 4.75],
+              [4.9, 6.9],
+              [7.05, null],
+            ];
+            steps.forEach((step, i) => {
+              tl.fromTo(step, { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, at[i][0]);
+              if (at[i][1] !== null) tl.to(step, { opacity: 0, y: -36, duration: 0.4, ease: "power2.in" }, at[i][1]);
+            });
+          },
+        });
+        if (cancelled) dispose?.();
+      })
+      .catch((error) => {
+        console.error("[promote] 3D hero could not start", error);
+        setEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
+  }, [enabled, featured, wide, mode]);
+  if (enabled && !wide)
+    // Phones: the hero stays as it is; the story is its own full-screen stage right after it.
+    return (
+      <>
+        <main id="main" className={cx(shell, "grid gap-16 pt-10 pb-20 outline-none max-lg:overflow-x-clip sm:pt-14")}>
+          <div>
+            <HeroCopy requestPath={requestPath} />
+          </div>
+          <HeroStage />
+        </main>
+        <div>
+          <section
+            ref={pinRef}
+            aria-label="How Promote works"
+            className="relative isolate h-[calc(100svh-72px)] overflow-hidden bg-[#0c0a08] [background-image:var(--grain)]"
+          >
+            <div ref={hostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0" />
+            <StorySteps stepsRef={stepsRef} requestPath={requestPath} className={cx(shell, "relative z-10 block h-[46%] pt-8")} />
+          </section>
+        </div>
+      </>
+    );
+  return (
+    <div>
+      <section
+        ref={pinRef}
+        className={cx("relative isolate", enabled && "flex min-h-[calc(100svh-72px)] items-center overflow-hidden")}
+      >
+        {enabled && (
+          <>
+            <div
+              ref={darkRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 bg-[#0c0a08] opacity-0 [background-image:var(--grain)]"
+            />
+            <div ref={hostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0" />
+            {/* keeps the captions readable whatever moves behind them */}
+            <div
+              ref={scrimRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-[58%] bg-gradient-to-r from-[#070605] via-[#070605]/75 to-transparent opacity-0"
+            />
+          </>
+        )}
+        <main
+          id="main"
+          className={cx(
+            shell,
+            "relative z-10 grid items-center gap-x-12 gap-y-16 pt-10 pb-24 outline-none max-lg:overflow-x-clip sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-32",
+          )}
+        >
+          <div className="relative">
+            <div ref={introRef}>
+              <HeroCopy requestPath={requestPath} />
+            </div>
+            {enabled && (
+              <StorySteps
+                stepsRef={stepsRef}
+                requestPath={requestPath}
+                className="absolute inset-x-0 top-1/2 h-[24rem] -translate-y-1/2"
+              />
+            )}
+          </div>
+          <div className={cx("transition-opacity duration-700", ready && "invisible opacity-0")}>
+            <HeroStage />
+          </div>
+        </main>
+      </section>
+    </div>
+  );
+}
+
+/** Flyers for the wall: real covers and gallery pictures, plus open spots for new talent. */
+const invitations = [
+  ["Your DJ set", "DJs welcome", "#8771f4"],
+  ["Your next tour", "Guides welcome", "#2e82e6"],
+  ["Your stage", "Hosts welcome", "#c2410c"],
+  ["Your gallery", "Photographers welcome", "#35b998"],
+  ["Your comedy night", "Comedians welcome", "#db6095"],
+  ["Your film", "Videographers welcome", "#dfb758"],
+];
+function wallItems(businesses, requestPath, describe) {
+  const real = [];
+  for (const b of businesses) {
+    const shared = { title: b.name, href: `/p/${b.slug}`, professions: describe(b), location: b.location, accent: b.accent };
+    if (b.cover) real.push({ ...shared, image: b.cover, subtitle: b.tagline || b.location });
+    for (const g of b.gallery || []) if (g.url) real.push({ ...shared, image: g.url, subtitle: g.caption || b.tagline });
+  }
+  const open = invitations.map(([title, subtitle, accent]) => ({ title, subtitle, accent, invitation: true, href: requestPath }));
+  const mixed = [];
+  const longest = Math.max(real.length, open.length);
+  for (let i = 0; i < longest; i++) {
+    if (real.length) mixed.push(real[i % real.length]);
+    if (i % 2 === 0) mixed.push(open[(i / 2) % open.length]);
+  }
+  return mixed.length ? mixed : open;
+}
+
+function FlyerWall({ businesses, requestPath, describe }) {
+  const navigate = useNavigate(),
+    { mode } = useTheme();
+  const [enabled, setEnabled] = useState(false),
+    [ready, setReady] = useState(false),
+    [hovered, setHovered] = useState(null);
+  const hostRef = useRef(null);
+  const items = useMemo(() => wallItems(businesses, requestPath, describe), [businesses, requestPath]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => (canRun3D() ? whenIdle(() => setEnabled(true), 2500) : undefined), []);
+  useEffect(() => {
+    if (!enabled || !items.length) return;
+    let dispose,
+      cancelled = false;
+    setReady(false);
+    import("./three/wall-scene.js")
+      .then(async ({ createWallScene }) => {
+        if (cancelled || !hostRef.current) return;
+        dispose = await createWallScene(hostRef.current, {
+          items,
+          fog: getComputedStyle(document.documentElement).getPropertyValue("--paper").trim() || "#f6f0e6",
+          onOpen: (href) => navigate(href),
+          onHover: (item) => !cancelled && setHovered(item),
+          onReady: () => !cancelled && setReady(true),
+        });
+        if (cancelled) dispose?.();
+      })
+      .catch((error) => {
+        console.error("[promote] flyer wall could not start", error);
+        setEnabled(false);
+      });
+    return () => {
+      cancelled = true;
+      dispose?.();
+    };
+  }, [enabled, items, mode, navigate]);
+  if (!enabled) return null;
+  return (
+    <div
+      role="img"
+      aria-label="A wall of flyers from talent on Promote. Use the list below to open a profile."
+      className="relative mb-10 h-[min(62svh,600px)] min-h-[380px] overflow-hidden rounded-[32px] border border-line bg-paper [background-image:radial-gradient(ellipse_at_center,var(--surface),var(--paper)_70%)]"
+    >
+      <div ref={hostRef} className="absolute inset-0" />
+      {!ready && <div className="skeleton absolute inset-6 rounded-[24px]" />}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 bg-gradient-to-t from-paper via-paper/70 to-transparent px-6 pt-16 pb-5">
+        <p className="text-sm font-medium text-ink-2">Drag to look around. Hover a flyer to turn it over; click to open it.</p>
+        {hovered && (
+          <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper shadow-lg">
+            {hovered.invitation ? "Claim this spot" : `Open ${hovered.title}`} <ArrowUpRight size={16} />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Platform({ discover = false }) {
   const { data, error, loading } = useRemote("/api/directory"),
     session = useSession(),
@@ -425,6 +726,18 @@ export function Platform({ discover = false }) {
     (b) =>
       (!query || `${b.name} ${b.location} ${b.bio}`.toLowerCase().includes(query.toLowerCase())) &&
       (category === "all" || b.professions.includes(category)),
+  );
+  const henry = data?.businesses.find((b) => b.slug === "mchenry");
+  const featured = useMemo(
+    () => ({
+      slug: henry?.slug || "mchenry",
+      name: henry?.name || "MC Henry",
+      tagline: henry?.tagline || "Fine Boy Wey Mumu",
+      accent: henry?.accent || "#c5f36b",
+      avatar: henry?.avatar || henry?.appIcon || "/media/henry-identity.jpeg",
+      flyer: "/media/henry-soiree.jpeg",
+    }),
+    [henry?.slug, henry?.name, henry?.tagline, henry?.accent, henry?.avatar, henry?.appIcon],
   );
   const professionNames = (b) =>
     b.professions
@@ -438,45 +751,7 @@ export function Platform({ discover = false }) {
       <PublicNav />
       {!discover && (
         <>
-          <main id="main" className={cx(shell, "grid items-center outline-none gap-x-12 gap-y-16 max-lg:overflow-x-clip pt-10 pb-24 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:pt-20 lg:pb-32")}>
-            <div>
-              <p className="enter font-display text-xl text-brand italic" style={{ "--i": 0 }}>
-                For hosts, DJs, guides and everyone who makes the night.
-              </p>
-              <h1
-                className="enter mt-5 font-display text-[clamp(3rem,1.5rem+4.4vw,5.5rem)] leading-[0.95] font-[440] tracking-[-0.045em] text-ink"
-                style={{ "--i": 1 }}
-              >
-                Your talent.
-                <br />
-                Your people.
-                <br />
-                Your own stage.
-              </h1>
-              <p className="enter mt-7 max-w-[46ch] text-lg leading-relaxed text-ink-2" style={{ "--i": 2 }}>
-                Turn what you do into a place people come back to. Your website, bookings, events and app. All yours.
-              </p>
-              <div className="enter mt-9 flex flex-wrap gap-3" style={{ "--i": 3 }}>
-                <Link to={requestPath} className="btn btn-primary btn-lg">
-                  Request a workspace <ArrowUpRight />
-                </Link>
-                <a href="#discover" className="btn btn-outline btn-lg">
-                  Meet the talent <ArrowRight />
-                </a>
-              </div>
-              <ul className="enter mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-ink-2" style={{ "--i": 4 }}>
-                {highlights.map(([Icon, label]) => (
-                  <li key={label} className="flex items-center gap-2">
-                    <span className="grid size-7 place-items-center rounded-full bg-brand-soft text-brand">
-                      <Icon size={14} />
-                    </span>
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <HeroStage />
-          </main>
+          <HeroStory requestPath={requestPath} featured={featured} />
 
           <section aria-label="Who Promote is for" className="border-y border-line bg-surface/60">
             <div className={cx(shell, "flex flex-wrap items-center gap-x-8 gap-y-4 py-6")}>
@@ -515,6 +790,7 @@ export function Platform({ discover = false }) {
               </Link>
             )}
           </div>
+          {!discover && data?.businesses?.length > 0 && <FlyerWall businesses={data.businesses} requestPath={requestPath} describe={professionNames} />}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div className="filter-chips" role="group" aria-label="Filter by profession">
               {[
